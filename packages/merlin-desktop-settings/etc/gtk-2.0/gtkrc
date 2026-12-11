@@ -1,0 +1,4 @@
+# Merlin Linux: GTK2 programs look like the rest of the desktop
+gtk-theme-name="Greybird"
+gtk-icon-theme-name="Merlin"
+gtk-font-name="DejaVu Sans 10"

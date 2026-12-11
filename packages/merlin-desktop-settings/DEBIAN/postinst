@@ -3,5 +3,9 @@ set -e
 if [ "$1" = configure ]; then
     # katalog profilu TDE w szablonie konta musi być prywatny (useradd kopiuje uprawnienia)
     [ -d /etc/skel/.trinity ] && chmod 0700 /etc/skel/.trinity
+    # ikony Trinity widoczne dla programów GTK i Qt (motyw "Merlin" dziedziczy po crystalsvg)
+    if [ -d /opt/trinity/share/icons/crystalsvg ] && [ ! -e /usr/share/icons/crystalsvg ]; then
+        ln -s /opt/trinity/share/icons/crystalsvg /usr/share/icons/crystalsvg
+    fi
 fi
 exit 0

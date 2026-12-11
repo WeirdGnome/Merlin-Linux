@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    [ -L /usr/share/icons/crystalsvg ] && rm -f /usr/share/icons/crystalsvg
+fi
+exit 0

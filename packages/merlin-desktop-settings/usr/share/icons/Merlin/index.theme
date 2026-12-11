@@ -1,0 +1,6 @@
+[Icon Theme]
+Name=Merlin
+Comment=Trinity's Crystal icons for GTK and Qt programs, with Adwaita for the rest
+Inherits=crystalsvg,Adwaita,hicolor
+Directories=
+Hidden=true

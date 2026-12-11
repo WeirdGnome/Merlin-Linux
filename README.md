@@ -38,8 +38,10 @@ after the next ISO build. Software is installed with
 | Login | TDM | `merlin` theme: user list panel, like Mandrake's KDM |
 | Session splash | ksplash | `Merlin Linux` theme with flashing icons |
 | Desktop | Trinity R14.1 (KDE 3.5) | **Ia Ora** widget style and window decoration (from the TDE repository, originally by Mandriva), Merlin Linux colour scheme, round Merlin K Menu button and K Menu side image |
+| GTK 2/3/4 programs | Greybird + murrine | light grey, blue selection, DejaVu Sans 10, Crystal SVG icons (Adwaita as fallback); GNOME/libadwaita programs get Merlin colours through `~/.config/gtk-4.0/gtk.css` |
+| Qt 5/6 programs | `qt5/qt6-gtk-platformtheme` | follow the GTK settings (`QT_QPA_PLATFORMTHEME=gtk3` in `/etc/profile.d/merlin-toolkits.sh`) |
 | Compositing | compton-tde | subtle shadows and menu fading, xrender backend (works on any GPU and in VMs) |
-| Software | `apt` (system) + `appman` (AppImages, no root) | hint shown when a terminal opens |
+| Software | Merlin Software Center: `apt` (system) + AppImages + `appman` | hint shown when a terminal opens |
 | Installer | Calamares 3.3 | Merlin Linux branding, slideshow in Polish/English |
 
 ## Quick start

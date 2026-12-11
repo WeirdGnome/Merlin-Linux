@@ -6,6 +6,11 @@ libtqt3-integration-trinity
 tdm-trinity
 tde-i18n-pl-trinity
 tde-style-ia-ora-trinity
+# programy GTK2/3/4 i Qt5/6 w wyglądzie zbliżonym do pulpitu (merlin-desktop-settings)
+greybird-gtk-theme
+gtk2-engines-murrine
+qt5-gtk-platformtheme
+qt6-gtk-platformtheme
 polkit-agent-tde
 network-manager-tde
 tdebluez-trinity
