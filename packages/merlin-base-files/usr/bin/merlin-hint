@@ -1,0 +1,41 @@
+#!/bin/sh
+# merlin-hint – krótka ściąga: apt = system, appman = programy.
+FLAG="${XDG_CONFIG_HOME:-$HOME/.config}/merlin/no-terminal-hint"
+case "$1" in
+    --off) mkdir -p "$(dirname "$FLAG")" && touch "$FLAG"; echo "OK"; exit 0 ;;
+    --on)  rm -f "$FLAG"; echo "OK"; exit 0 ;;
+esac
+. /usr/lib/os-release 2>/dev/null
+
+if [ -t 1 ] && command -v tput >/dev/null 2>&1 && [ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]; then
+    B="$(tput bold)"; N="$(tput sgr0)"; BL="$(tput setaf 4)"; Y="$(tput setaf 5)"; C="$(tput setaf 2)"
+else
+    B=""; N=""; BL=""; Y=""; C=""
+fi
+SUDO="sudo "
+[ "$(id -u)" -eq 0 ] && SUDO=""
+
+case "${LC_ALL:-${LC_MESSAGES:-$LANG}}" in
+pl*)
+cat <<MSG
+${BL}${B}  ★ ${PRETTY_NAME:-Merlin Linux}${N}
+${BL}  │${N} ${B}Pakiety systemowe${N} (jądro, biblioteki, pulpit):  ${Y}${B}apt${N}
+${BL}  │${N}     ${C}${SUDO}apt update && ${SUDO}apt full-upgrade${N}    aktualizacja systemu
+${BL}  │${N} ${B}Programy${N} (AppImage, bez uprawnień roota):      ${Y}${B}appman${N}
+${BL}  │${N}     ${C}appman -q nazwa${N}  szukaj      ${C}appman -i nazwa${N}  zainstaluj
+${BL}  │${N}     ${C}appman -u${N}        aktualizuj  ${C}appman -R nazwa${N}  usuń
+${BL}  └${N} Więcej: ${C}appman -h${N}   Ukryj tę podpowiedź: ${C}merlin-hint --off${N}
+MSG
+;;
+*)
+cat <<MSG
+${BL}${B}  ★ ${PRETTY_NAME:-Merlin Linux}${N}
+${BL}  │${N} ${B}System packages${N} (kernel, libraries, desktop):  ${Y}${B}apt${N}
+${BL}  │${N}     ${C}${SUDO}apt update && ${SUDO}apt full-upgrade${N}    update the system
+${BL}  │${N} ${B}Applications${N} (AppImage, no root needed):      ${Y}${B}appman${N}
+${BL}  │${N}     ${C}appman -q name${N}   search      ${C}appman -i name${N}   install
+${BL}  │${N}     ${C}appman -u${N}        update      ${C}appman -R name${N}   remove
+${BL}  └${N} More: ${C}appman -h${N}   Hide this hint: ${C}merlin-hint --off${N}
+MSG
+;;
+esac

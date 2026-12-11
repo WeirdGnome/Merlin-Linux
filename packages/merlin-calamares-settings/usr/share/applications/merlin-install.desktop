@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Merlin Linux
+Name[pl]=Zainstaluj Merlin Linux
+GenericName=System installer
+GenericName[pl]=Instalator systemu
+Comment=Install Merlin Linux on this computer
+Comment[pl]=Zainstaluj Merlin Linux na tym komputerze
+Exec=/usr/bin/merlin-install
+Icon=merlin
+Terminal=false
+Categories=System;
+Keywords=calamares;installer;install;system;

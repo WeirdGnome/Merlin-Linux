@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Merlin Linux – first login
+Name[pl]=Merlin Linux – pierwsze logowanie
+Exec=/usr/libexec/merlin/firstrun
+NoDisplay=true

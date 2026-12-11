@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-#  classicOS – budowanie obrazu ISO (Live + instalator Calamares)
+#  Merlin Linux – budowanie obrazu ISO (Live + instalator Calamares)
 #
 #  Devuan (bez systemd) + Trinity Desktop (KDE 3.5) + AppMan,
 #  duchowy następca Mandrake Linux 9.2.
@@ -9,7 +9,7 @@
 #  Etapy:   bootstrap system packages configure pool squashfs iso   (domyślnie: all)
 #           clean  – usuwa katalog roboczy
 #  Przykład: sudo ./build.sh                # pełne budowanie
-#            sudo ./build.sh packages iso   # przebuduj pakiety classicOS i ISO
+#            sudo ./build.sh packages iso   # przebuduj pakiety Merlin Linux i ISO
 #
 #  Wymagania hosta (Debian/Devuan/Ubuntu): debootstrap squashfs-tools xorriso
 #  grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools curl xz-utils
@@ -38,7 +38,7 @@ in_chroot() {
         HOME=/root TERM="${TERM:-linux}" LANG=C.UTF-8 \
         PATH=/usr/sbin:/usr/bin:/sbin:/bin \
         DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \
-        CLASSICOS_NO_INITRAMFS=1 \
+        MERLIN_NO_INITRAMFS=1 \
         "$@"
 }
 
@@ -160,16 +160,16 @@ Components: $DEVUAN_COMPONENTS
 Signed-By: /usr/share/keyrings/devuan-archive-keyring.gpg
 EOF
     # Ponawianie pobrań (przekierowania merged -> mirrory Debiana bywają zawodne)
-    printf 'Acquire::Retries "10";\nAcquire::http::Timeout "30";\n' > "$CHROOT/etc/apt/apt.conf.d/80classicos-build"
+    printf 'Acquire::Retries "10";\nAcquire::http::Timeout "30";\n' > "$CHROOT/etc/apt/apt.conf.d/80merlin-build"
 
     # APT: domyślnie bez "Recommends" – system ma być lekki
-    cat > "$CHROOT/etc/apt/apt.conf.d/60classicos" <<'EOF'
-// classicOS: lekki system – pakiety polecane nie są instalowane automatycznie.
+    cat > "$CHROOT/etc/apt/apt.conf.d/60merlin" <<'EOF'
+// Merlin Linux: lekki system – pakiety polecane nie są instalowane automatycznie.
 // Włącz ponownie: APT::Install-Recommends "true";
 APT::Install-Recommends "false";
 EOF
 
-    # Trinity: klucz + tymczasowe źródło (docelowe dostarcza classicos-base-files)
+    # Trinity: klucz + tymczasowe źródło (docelowe dostarcza merlin-base-files)
     info "klucz repozytorium Trinity"
     curl -fsSL "$TDE_KEYRING_URL" -o "$CHROOT/tmp/trinity-keyring.deb" \
         || die "nie udało się pobrać $TDE_KEYRING_URL"
@@ -201,7 +201,7 @@ EOF
     apt_retry update
     apt_retry full-upgrade
 
-    # Pakiety z list (bez list 60/70 – te obsługują pakiety classicOS / etap configure)
+    # Pakiety z list (bez list 60/70 – te obsługują pakiety Merlin Linux / etap configure)
     local pkgs
     pkgs="$(read_list config/packages/[1-5]0-*.list)"
     info "instalacja $(echo "$pkgs" | wc -l) pakietów"
@@ -220,18 +220,18 @@ EOF
 
 # =============================================================================
 stage_packages() {
-    log "Etap 3/7: pakiety classicOS"
+    log "Etap 3/7: pakiety Merlin Linux"
     "$PROJECT/scripts/build-packages.sh" "$DEBS"
     [ -d "$CHROOT/usr" ] || { info "brak chroot – pomijam instalację"; return 0; }
     mount_chroot
-    rm -rf "$CHROOT/tmp/classicos-debs"
-    mkdir -p "$CHROOT/tmp/classicos-debs"
-    cp "$DEBS"/*.deb "$CHROOT/tmp/classicos-debs/"
+    rm -rf "$CHROOT/tmp/merlin-debs"
+    mkdir -p "$CHROOT/tmp/merlin-debs"
+    cp "$DEBS"/*.deb "$CHROOT/tmp/merlin-debs/"
     local debs=() d
-    for d in "$DEBS"/*.deb; do debs+=("/tmp/classicos-debs/$(basename "$d")"); done
+    for d in "$DEBS"/*.deb; do debs+=("/tmp/merlin-debs/$(basename "$d")"); done
     apt_in install --reinstall "${debs[@]}"
-    rm -rf "$CHROOT/tmp/classicos-debs"
-    # od teraz źródło Trinity dostarcza pakiet classicos-base-files
+    rm -rf "$CHROOT/tmp/merlin-debs"
+    # od teraz źródło Trinity dostarcza pakiet merlin-base-files
     rm -f "$CHROOT/etc/apt/sources.list.d/zz-build-trinity.list"
     apt_in update
     # oznacz pakiety z list jako zainstalowane ręcznie (autoremove ich nie ruszy)
@@ -255,20 +255,20 @@ EOF
 
     # NetworkManager zarządza wszystkimi interfejsami
     mkdir -p "$CHROOT/etc/NetworkManager/conf.d"
-    printf '[ifupdown]\nmanaged=true\n' > "$CHROOT/etc/NetworkManager/conf.d/10-classicos.conf"
+    printf '[ifupdown]\nmanaged=true\n' > "$CHROOT/etc/NetworkManager/conf.d/10-merlin.conf"
     cat > "$CHROOT/etc/network/interfaces" <<'EOF'
-# classicOS: sieć konfiguruje NetworkManager
+# Merlin Linux: sieć konfiguruje NetworkManager
 source /etc/network/interfaces.d/*
 auto lo
 iface lo inet loopback
 EOF
 
     # Plymouth + initramfs (live-boot jest zainstalowany – initrd obsłuży Live)
-    in_chroot plymouth-set-default-theme classicos
+    in_chroot plymouth-set-default-theme merlin
     in_chroot update-initramfs -u -k all
 
     # Czcionki motywu GRUB (postinst wygenerował je w chroot)
-    ls "$CHROOT"/usr/share/grub/themes/classicos/*.pf2 >/dev/null 2>&1 \
+    ls "$CHROOT"/usr/share/grub/themes/merlin/*.pf2 >/dev/null 2>&1 \
         || info "UWAGA: brak czcionek .pf2 motywu GRUB"
 
     # Usługi startujące w zainstalowanym systemie (sysvinit)
@@ -304,10 +304,10 @@ stage_pool() {
 stage_squashfs() {
     log "Etap 6/7: sprzątanie i squashfs"
     mount_chroot
-    printf 'Acquire::Retries "10";\n' > "$CHROOT/etc/apt/apt.conf.d/80classicos-build"
+    printf 'Acquire::Retries "10";\n' > "$CHROOT/etc/apt/apt.conf.d/80merlin-build"
     apt_in autoremove --purge
     apt_in clean
-    rm -f "$CHROOT/etc/apt/apt.conf.d/80classicos-build"
+    rm -f "$CHROOT/etc/apt/apt.conf.d/80merlin-build"
     rm -f "$CHROOT/usr/sbin/policy-rc.d"
     rm -f "$CHROOT"/etc/ssh/ssh_host_* 2>/dev/null || true
     : > "$CHROOT/etc/machine-id"
@@ -338,7 +338,7 @@ stage_iso() {
     [ -f "$ISODIR/live/filesystem.squashfs" ] || die "brak squashfs – uruchom etap squashfs"
     local G="$ISODIR/boot/grub"
     rm -rf "$G"; mkdir -p "$G/themes"
-    cp -r "$CHROOT/usr/share/grub/themes/classicos" "$G/themes/"
+    cp -r "$CHROOT/usr/share/grub/themes/merlin" "$G/themes/"
     # memtest86+ (jeśli jest)
     mkdir -p "$ISODIR/boot"
     for f in memtest86+x64.bin memtest86+x64.efi; do
@@ -348,7 +348,7 @@ stage_iso() {
     local opts="boot=live components quiet splash"
     local en_tz="Etc/UTC"
     cat > "$G/grub.cfg" <<EOF
-# classicOS $CLASSICOS_VERSION – menu nośnika Live
+# Merlin Linux $MERLIN_VERSION – menu nośnika Live
 set default=0
 set timeout=10
 insmod all_video
@@ -356,28 +356,28 @@ insmod gfxterm
 insmod png
 insmod jpeg
 insmod font
-loadfont \$prefix/themes/classicos/DejaVuSans-14.pf2
-loadfont \$prefix/themes/classicos/DejaVuSans-18.pf2
-loadfont \$prefix/themes/classicos/DejaVuSans-Bold-18.pf2
-loadfont \$prefix/themes/classicos/DejaVuSansMono-16.pf2
+loadfont \$prefix/themes/merlin/DejaVuSans-14.pf2
+loadfont \$prefix/themes/merlin/DejaVuSans-18.pf2
+loadfont \$prefix/themes/merlin/DejaVuSans-Bold-18.pf2
+loadfont \$prefix/themes/merlin/DejaVuSansMono-16.pf2
 set gfxmode=1920x1080,1600x900,1366x768,1280x1024,1280x800,1024x768,auto
 terminal_output gfxterm
-set theme=\$prefix/themes/classicos/theme.txt
+set theme=\$prefix/themes/merlin/theme.txt
 export theme
 
-menuentry "classicOS $CLASSICOS_VERSION Live – polski" --class classicos {
+menuentry "Merlin Linux $MERLIN_VERSION Live – polski" --class merlin {
     linux /live/vmlinuz $opts locales=pl_PL.UTF-8 keyboard-layouts=pl timezone=Europe/Warsaw
     initrd /live/initrd.img
 }
-menuentry "classicOS $CLASSICOS_VERSION Live – English" --class classicos {
+menuentry "Merlin Linux $MERLIN_VERSION Live – English" --class merlin {
     linux /live/vmlinuz $opts locales=en_US.UTF-8 keyboard-layouts=us timezone=$en_tz
     initrd /live/initrd.img
 }
-menuentry "classicOS Live – bezpieczna grafika (nomodeset)" --class classicos {
+menuentry "Merlin Linux Live – bezpieczna grafika (nomodeset)" --class merlin {
     linux /live/vmlinuz $opts locales=$DEFAULT_LOCALE keyboard-layouts=$DEFAULT_KEYMAP nomodeset
     initrd /live/initrd.img
 }
-menuentry "classicOS Live – wczytaj do pamięci RAM (toram)" --class classicos {
+menuentry "Merlin Linux Live – wczytaj do pamięci RAM (toram)" --class merlin {
     linux /live/vmlinuz $opts locales=$DEFAULT_LOCALE keyboard-layouts=$DEFAULT_KEYMAP toram
     initrd /live/initrd.img
 }
@@ -397,15 +397,15 @@ EOF
 
     # README na nośniku
     cat > "$ISODIR/README.txt" <<EOF
-classicOS $CLASSICOS_VERSION "$CLASSICOS_CODENAME"
+Merlin Linux $MERLIN_VERSION "$MERLIN_CODENAME"
 Devuan $DEVUAN_SUITE + Trinity Desktop (KDE 3.5) + AppMan
 
 Sesja Live: użytkownik "$LIVE_USERNAME", hasło "live".
-Instalacja: ikona "Zainstaluj classicOS" na pulpicie.
+Instalacja: ikona "Zainstaluj Merlin Linux" na pulpicie.
 Zapis na USB: dd if=$ISO_NAME of=/dev/sdX bs=4M status=progress oflag=sync
 EOF
     mkdir -p "$ISODIR/.disk"
-    echo "classicOS $CLASSICOS_VERSION \"$CLASSICOS_CODENAME\" - $ARCH ($(date -u +%Y%m%d))" > "$ISODIR/.disk/info"
+    echo "Merlin Linux $MERLIN_VERSION \"$MERLIN_CODENAME\" - $ARCH ($(date -u +%Y%m%d))" > "$ISODIR/.disk/info"
 
     mkdir -p "$OUTDIR"
     grub-mkrescue -o "$OUTDIR/$ISO_NAME" "$ISODIR" -- \

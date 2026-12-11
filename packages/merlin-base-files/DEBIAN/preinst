@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+# Przejmujemy pliki tożsamości od base-files/bash bez konfliktów dpkg.
+# --no-rename + kopia: plik nie znika ani na chwilę (pakiety Essential).
+divert() {
+    if [ "$(dpkg-divert --listpackage "$1")" != merlin-base-files ]; then
+        dpkg-divert --package merlin-base-files --add --no-rename \
+            --divert "$1.devuan" "$1" >/dev/null
+        [ -e "$1" ] && cp -a "$1" "$1.devuan"
+    fi
+    return 0
+}
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    divert /usr/lib/os-release
+    divert /etc/issue
+    divert /etc/issue.net
+    divert /etc/bash.bashrc
+fi
+exit 0

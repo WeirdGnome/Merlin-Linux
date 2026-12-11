@@ -1,0 +1,3 @@
+# Merlin Linux: serwer dźwięku aRts nie jest uruchamiany – dźwięk obsługuje PipeWire
+[Arts]
+StartServer=false

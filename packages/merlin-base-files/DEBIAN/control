@@ -1,0 +1,11 @@
+Package: merlin-base-files
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: admin
+Priority: required
+Depends: base-files, bash, lsb-release
+Description: Merlin Linux - tożsamość systemu
+ Nazwa systemu (os-release, issue, lsb-release), podpowiedź w terminalu
+ (apt dla pakietów systemowych, appman dla programów), źródła APT dla
+ Trinity Desktop oraz ustawienia GRUB (nazwa, motyw).

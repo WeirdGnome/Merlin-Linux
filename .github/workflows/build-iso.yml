@@ -1,12 +1,12 @@
-# classicOS – build the live/installer ISO on GitHub Actions.
+# Merlin Linux – build the live/installer ISO on GitHub Actions.
 #
 # Runs:
-#   * manually: Actions → "Build classicOS ISO" → Run workflow
+#   * manually: Actions → "Build Merlin Linux ISO" → Run workflow
 #   * on a version tag (e.g. v1.0.0): the ISO is also attached to a GitHub Release
 #
 # The ISO (~1.2 GB) is uploaded as a workflow artifact (kept 14 days).
 
-name: Build classicOS ISO
+name: Build Merlin Linux ISO
 
 on:
   workflow_dispatch:
@@ -48,8 +48,8 @@ jobs:
       - name: Build ISO
         run: |
           # build in the large temporary disk (/mnt)
-          sudo mkdir -p /mnt/classicos-work
-          sudo WORKDIR=/mnt/classicos-work ./build.sh
+          sudo mkdir -p /mnt/merlin-work
+          sudo WORKDIR=/mnt/merlin-work ./build.sh
 
       - name: Show result
         run: |
@@ -59,7 +59,7 @@ jobs:
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: classicOS-iso
+          name: merlin-linux-iso
           path: |
             out/*.iso
             out/*.sha256

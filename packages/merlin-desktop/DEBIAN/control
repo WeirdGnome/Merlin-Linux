@@ -1,0 +1,12 @@
+Package: merlin-desktop
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: metapackages
+Priority: optional
+Depends: merlin-base-files (>= @VERSION@), merlin-artwork (>= @VERSION@), merlin-desktop-settings (>= @VERSION@), merlin-appman-support (>= @VERSION@), sysvinit-core, elogind, tdebase-trinity, tdm-trinity, xserver-xorg, network-manager, network-manager-tde, pipewire-pulse, wireplumber, bluez, tdebluez-trinity, cups, plymouth, linux-image-amd64
+Recommends: @RECOMMENDS@
+Description: Merlin Linux - kompletny pulpit
+ Metapakiet spinający Merlin Linux w całość: od GRUB i Plymouth, przez TDM,
+ po pulpit Trinity z aplikacjami, obsługą WiFi, Bluetooth, drukarek,
+ dźwięku PipeWire oraz AppMan do instalowania programów.

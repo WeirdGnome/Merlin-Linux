@@ -1,0 +1,11 @@
+Package: merlin-live
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: admin
+Priority: optional
+Depends: live-boot, live-config, live-config-sysvinit, user-setup, live-tools, sudo, merlin-calamares-settings
+Description: Merlin Linux - sesja Live
+ Ustawienia używane wyłącznie na nośniku Live: automatyczne logowanie
+ w TDM i ikona "Zainstaluj Merlin Linux" na pulpicie. Instalator usuwa ten
+ pakiet z zainstalowanego systemu.

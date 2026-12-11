@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AppMan – programs
+Name[pl]=AppMan – programy
+Comment=Install applications (AppImage) without root
+Comment[pl]=Instaluj programy (AppImage) bez uprawnień roota
+Exec=/usr/libexec/merlin/appman-terminal
+Icon=merlin
+Terminal=false

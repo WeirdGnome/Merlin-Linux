@@ -1,8 +1,0 @@
-[GdmGreeterTheme]
-Encoding=UTF-8
-Greeter=classicos.xml
-Name=classicOS
-Description=classicOS login theme (Merlin)
-Description[pl]=Motyw logowania classicOS (Merlin)
-Author=classicOS Project
-Screenshot=screenshot.png

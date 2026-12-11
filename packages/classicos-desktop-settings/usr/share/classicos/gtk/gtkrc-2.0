@@ -1,3 +1,0 @@
-# classicOS – wygląd aplikacji GTK2 (motyw Ia Ora od Mandrivy)
-include "/usr/share/themes/Ia Ora blue/gtk-2.0/gtkrc"
-gtk-font-name = "DejaVu Sans 10"

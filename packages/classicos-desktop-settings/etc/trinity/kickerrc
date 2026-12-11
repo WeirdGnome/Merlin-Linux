@@ -1,9 +1,0 @@
-[General]
-LegacyKMenu=true
-
-[KMenu]
-CustomIcon=/usr/share/icons/hicolor/48x48/apps/classicos-menu.png
-UseSidePixmap=true
-SideName=classicos_kside.png
-SideTileName=classicos_kside_tile.png
-UseSearchBar=true

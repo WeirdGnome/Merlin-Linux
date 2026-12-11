@@ -1,0 +1,42 @@
+# Merlin Linux – branding Calamares
+---
+componentName:  merlin
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+windowExpanding:         normal
+windowSize:              960px,640px
+windowPlacement:         center
+sidebar:                 widget
+navigation:              widget
+
+strings:
+    productName:         "Merlin Linux"
+    shortProductName:    "Merlin Linux"
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION@"
+    versionedName:       "Merlin Linux @VERSION@ „@CODENAME@”"
+    shortVersionedName:  "Merlin Linux @VERSION@"
+    bootloaderEntryName: "Merlin Linux"
+    productUrl:          "@HOME_URL@"
+    supportUrl:          "@HOME_URL@"
+    knownIssuesUrl:      "@BUG_URL@"
+    releaseNotesUrl:     "@HOME_URL@"
+    donateUrl:           "@HOME_URL@"
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+    SidebarBackground:        "#17377a"
+    SidebarText:              "#e8f0ff"
+    SidebarTextCurrent:       "#17377a"
+    SidebarBackgroundCurrent: "#f6c84c"
+
+uploadServer:
+    type: "none"

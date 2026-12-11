@@ -1,0 +1,4 @@
+/* Merlin Linux – Calamares */
+#mainApp { background-color: #eef1f6; }
+QPushButton { padding: 4px 14px; }
+#sidebarApp { background-color: #17377a; }

@@ -1,0 +1,58 @@
+#!/bin/sh
+# Merlin Linux – starter AppMan.
+#
+# AppMan (https://github.com/ivan-hc/AM) to program działający w katalogu
+# domowym, bez roota, który sam się aktualizuje. Dlatego system dostarcza
+# tylko ten starter: przy pierwszym użyciu kopiuje AppMan do ~/.local/bin
+# (gdzie może się aktualizować), a potem po prostu go uruchamia.
+set -e
+
+BINDIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
+CONFDIR="${XDG_CONFIG_HOME:-$HOME/.config}/appman"
+REAL="$BINDIR/appman"
+BUNDLED=/usr/share/merlin/appman/APP-MANAGER
+URL="https://raw.githubusercontent.com/ivan-hc/AM/main/APP-MANAGER"
+
+case "${LC_ALL:-${LC_MESSAGES:-$LANG}}" in pl*) PL=1 ;; *) PL= ;; esac
+say() { if [ -n "$PL" ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+
+if [ "$(id -u)" -eq 0 ]; then
+    say "AppMan instaluje programy dla zwykłego użytkownika – uruchom go bez sudo." \
+        "AppMan installs programs for a regular user – run it without sudo."
+    say "Pakiety systemowe instaluj przez: apt" "For system packages use: apt"
+    exit 1
+fi
+
+# Nie uruchamiaj samego siebie, jeśli ~/.local/bin/appman to ten plik
+if [ -x "$REAL" ] && [ "$(readlink -f "$REAL")" != "$(readlink -f "$0")" ]; then
+    exec "$REAL" "$@"
+fi
+
+say "Merlin Linux: pierwsze uruchomienie AppMan – instalacja w $BINDIR ..." \
+    "Merlin Linux: first AppMan run – installing into $BINDIR ..."
+mkdir -p "$BINDIR"
+TMP="$(mktemp "$BINDIR/.appman.XXXXXX")"
+trap 'rm -f "$TMP"' EXIT
+if curl -fsSL --max-time 30 "$URL" -o "$TMP" 2>/dev/null && head -n1 "$TMP" | grep -q '^#!'; then
+    :
+elif [ -r "$BUNDLED" ]; then
+    say "(brak sieci – używam kopii dołączonej do systemu)" "(offline – using the bundled copy)"
+    cp "$BUNDLED" "$TMP"
+else
+    say "Nie udało się pobrać AppMan. Sprawdź połączenie z internetem." \
+        "Could not download AppMan. Check your internet connection."
+    exit 1
+fi
+chmod 0755 "$TMP"
+mv "$TMP" "$REAL"
+trap - EXIT
+
+# Katalog programów: ~/Applications (bez pytania przy pierwszym starcie)
+if [ ! -f "$CONFDIR/appman-config" ]; then
+    mkdir -p "$CONFDIR"
+    echo "Applications" > "$CONFDIR/appman-config"
+fi
+
+say "Gotowe. Programy będą instalowane w ~/Applications." \
+    "Done. Programs will be installed into ~/Applications."
+exec "$REAL" "$@"

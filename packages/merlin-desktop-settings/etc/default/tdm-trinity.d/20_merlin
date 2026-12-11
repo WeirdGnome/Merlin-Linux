@@ -1,0 +1,11 @@
+# Merlin Linux – ekran logowania TDM.
+# Plik jest wczytywany (source) przez /etc/init.d/tdm przed startem TDM.
+USETHEME="true"
+THEME="/opt/trinity/share/apps/tdm/themes/merlin"
+WALLPAPER="/usr/share/wallpapers/merlin/merlin-title-globes.jpg"
+
+# Język ekranu logowania = język systemu
+if [ -r /etc/default/locale ]; then
+    . /etc/default/locale
+    [ -n "$LANG" ] && export LANG
+fi

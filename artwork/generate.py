@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-classicOS – generator zasobów graficznych.
+Merlin Linux – generator zasobów graficznych.
 
 Z obrazów w artwork/source/ tworzy wszystkie pliki graficzne używane przez
-pakiety classicOS: tapety, ikony, motyw ksplash (TDE), motyw TDM, obrazek
+pakiety Merlin Linux: tapety, ikony, motyw ksplash (TDE), motyw TDM, obrazek
 boczny KMenu, motyw Plymouth, motyw GRUB i branding Calamares.
 
 Uruchomienie (z katalogu głównego projektu):
@@ -16,16 +16,16 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "artwork", "source")
-ART = os.path.join(ROOT, "packages", "classicos-artwork")
-CAL = os.path.join(ROOT, "packages", "classicos-calamares-settings")
-BASE = os.path.join(ROOT, "packages", "classicos-base-files")
+ART = os.path.join(ROOT, "packages", "merlin-artwork")
+CAL = os.path.join(ROOT, "packages", "merlin-calamares-settings")
+BASE = os.path.join(ROOT, "packages", "merlin-base-files")
 
 FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 F_SANS = os.path.join(FONT_DIR, "DejaVuSans.ttf")
 F_SANS_B = os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf")
 F_SERIF_BI = os.path.join(FONT_DIR, "DejaVuSerif-BoldItalic.ttf")
 
-# Paleta classicOS (zgodna z tapetami)
+# Paleta Merlin Linux (zgodna z tapetami)
 BLUE_DARK = (17, 40, 92)
 BLUE = (30, 70, 150)
 BLUE_LIGHT = (74, 132, 214)
@@ -113,12 +113,12 @@ def text_shadow(draw_img, xy, text, fnt, fill=WHITE, shadow=(0, 0, 0, 140), anch
 
 # ---------------------------------------------------------------------------
 penguin = trim_alpha(load("merlin-penguin.png").convert("RGBA"))
-wordmark = trim_alpha(load("classicos-wordmark.png").convert("RGBA"))
+wordmark = trim_alpha(load("merlin-wordmark.png").convert("RGBA"))
 
 # Głowa pingwina w kapeluszu – na przycisk KMenu i małe ikony
 pw, ph = penguin.size
 head = trim_alpha(penguin.crop((int(pw * 0.08), 0, int(pw * 0.80), int(ph * 0.55))))
-# Okrągły przycisk menu K (szklana kula "classic OS")
+# Okrągły przycisk menu K (szklana kula z Merlinem)
 kbutton = trim_alpha(load("kmenu-button.png").convert("RGBA"), threshold=8)
 
 
@@ -137,16 +137,16 @@ logo_h = horizontal_logo(400)
 # ---------------------------------------------------------------------------
 # 1. Logo, ikony, pixmapy
 A = os.path.join(ART, "usr", "share")
-penguin.save(p(A, "classicos", "artwork", "merlin-penguin.png"))
-wordmark.save(p(A, "classicos", "artwork", "classicos-wordmark.png"))
-logo_h.save(p(A, "classicos", "artwork", "classicos-logo-horizontal.png"))
-fit(penguin, 256, 256).save(p(A, "pixmaps", "classicos.png"))
-fit(kbutton, 256, 256).save(p(A, "pixmaps", "classicos-menu.png"))
+penguin.save(p(A, "merlin", "artwork", "merlin-penguin.png"))
+wordmark.save(p(A, "merlin", "artwork", "merlin-wordmark.png"))
+logo_h.save(p(A, "merlin", "artwork", "merlin-logo-horizontal.png"))
+fit(penguin, 256, 256).save(p(A, "pixmaps", "merlin.png"))
+fit(kbutton, 256, 256).save(p(A, "pixmaps", "merlin-menu.png"))
 
 for size in (16, 22, 24, 32, 48, 64, 128, 256):
-    for name, src in (("classicos", penguin if size >= 32 else head),
-                      ("classicos-menu", kbutton),
-                      ("start-here-classicos", penguin if size >= 32 else head)):
+    for name, src in (("merlin", penguin if size >= 32 else kbutton),
+                      ("merlin-menu", kbutton),
+                      ("start-here-merlin", kbutton)):
         canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         ic = fit(src, size, size)
         canvas.alpha_composite(ic, ((size - ic.width) // 2, (size - ic.height) // 2))
@@ -154,22 +154,45 @@ for size in (16, 22, 24, 32, 48, 64, 128, 256):
 
 # ---------------------------------------------------------------------------
 # 2. Tapety
+#    Czyste tła (bez napisu) + dwie tapety z logo od autora grafiki.
+#    Domyślna tapeta i tła ekranów startowych są składane z czystego tła
+#    i logo w wysokiej rozdzielczości, więc logo zostaje ostre.
+def logo_on(bg_name, w=1920, h=1080, logo_height=0.36, y_center=0.42):
+    bg = cover(load(bg_name).convert("RGB"), w, h).convert("RGBA")
+    lg = horizontal_logo(int(h * logo_height))
+    if lg.width > w * 0.86:
+        lg = fit(lg, int(w * 0.86), h)
+    glow = Image.new("RGBA", bg.size, (0, 0, 0, 0))
+    gx, gy = (w - lg.width) // 2, int(h * y_center - lg.height / 2)
+    sh = Image.new("RGBA", lg.size, (0, 0, 0, 0))
+    sh.putalpha(lg.split()[3].point(lambda v: v * 90 // 255))
+    glow.alpha_composite(sh, (gx + 4, gy + 8))
+    bg.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14)))
+    bg.alpha_composite(lg, (gx, gy))
+    return bg.convert("RGB")
+
+
 WALLS = {
-    "classicos-waves.jpg": "wall-waves.jpg",          # domyślna
-    "classicos-rays.jpg": "wall-rays.jpg",
-    "classicos-corner.jpg": "wall-corner.jpg",
-    "classicos-globes.jpg": "wall-globes.jpg",
-    "classicos-night.jpg": "wall-night.jpg",
-    "classicos-classic-4x3.jpg": "wall-classic-4x3.jpg",
+    "merlin-logo-waves.jpg": "wall-logo-waves.jpg",
+    "merlin-title-globes.jpg": "wall-title-globes.jpg",
+    "merlin-soft.jpg": "bg-soft.jpg",
+    "merlin-ribbons.jpg": "bg-ribbons.jpg",
+    "merlin-stars.jpg": "bg-stars.jpg",
+    "merlin-circles.jpg": "bg-circles.jpg",
+    "merlin-space.jpg": "bg-space.jpg",
 }
 for dst, src in WALLS.items():
-    shutil.copyfile(os.path.join(SRC, src), p(A, "wallpapers", "classicos", dst))
+    shutil.copyfile(os.path.join(SRC, src), p(A, "wallpapers", "merlin", dst))
+# domyślna tapeta: miękkie fale + logo, logo nad środkiem (ikony pulpitu po lewej)
+logo_on("bg-soft.jpg", logo_height=0.30, y_center=0.40).save(
+    p(A, "wallpapers", "merlin", "merlin-default.jpg"), quality=92)
 
 # ---------------------------------------------------------------------------
 # 3. ksplash (TDE) – silnik "Default": góra 400x248, paski ikon 400x64, dół 400x19
-KS = os.path.join(ART, "opt", "trinity", "share", "apps", "ksplash", "Themes", "classicOS")
-bg43 = load("wall-classic-4x3.jpg").convert("RGB")
-top = cover(bg43.crop((90, 230, 1062, 832)), 400, 248).convert("RGBA")
+KS = os.path.join(ART, "opt", "trinity", "share", "apps", "ksplash", "Themes", "MerlinLinux")
+top = cover(load("bg-soft.jpg").convert("RGB"), 400, 248).convert("RGBA")
+_lg = fit(horizontal_logo(300), 360, 150)
+top.alpha_composite(_lg, ((400 - _lg.width) // 2, (248 - _lg.height) // 2 - 6))
 top.save(p(KS, "splash_top.png"))
 
 bar_bg = vgradient(400, 64, (38, 82, 160), (24, 56, 122)).convert("RGBA")
@@ -204,18 +227,18 @@ side = vgradient(SIDE_W, SIDE_H, (44, 92, 176), (16, 40, 96)).convert("RGBA")
 txt = Image.new("RGBA", (SIDE_H, SIDE_W), (0, 0, 0, 0))
 f = font(F_SERIF_BI, 17)
 d = ImageDraw.Draw(txt)
-d.text((36, SIDE_W // 2 + 1), "classicOS", font=f, fill=(255, 255, 255, 235), anchor="lm")
-d.text((140, SIDE_W // 2 + 1), "Spirit", font=font(F_SANS, 10), fill=GOLD + (255,), anchor="lm")
+d.text((36, SIDE_W // 2 + 1), "Merlin Linux", font=f, fill=(255, 255, 255, 235), anchor="lm")
+d.text((168, SIDE_W // 2 + 1), "Spirit", font=font(F_SANS, 10), fill=GOLD + (255,), anchor="lm")
 side.alpha_composite(txt.rotate(90, expand=True))
-star = fit(head, 22, 22)
+star = fit(kbutton, 22, 22)
 side.alpha_composite(star, ((SIDE_W - star.width) // 2, SIDE_H - star.height - 6))
-side.save(p(KP, "classicos_kside.png"))
-vgradient(SIDE_W, 4, (44, 92, 176), (44, 92, 176)).save(p(KP, "classicos_kside_tile.png"))
+side.save(p(KP, "merlin_kside.png"))
+vgradient(SIDE_W, 4, (44, 92, 176), (44, 92, 176)).save(p(KP, "merlin_kside_tile.png"))
 
 # ---------------------------------------------------------------------------
 # 5. TDM – motyw ekranu logowania (1344x756 tło, panel 640x380)
-TD = os.path.join(ART, "opt", "trinity", "share", "apps", "tdm", "themes", "classicos")
-load("wall-corner.jpg").convert("RGB").save(p(TD, "background.png"))
+TD = os.path.join(ART, "opt", "trinity", "share", "apps", "tdm", "themes", "merlin")
+cover(load("wall-title-globes.jpg").convert("RGB"), 1920, 1080).save(p(TD, "background.png"))
 panel = rounded_panel(640, 380, 18, fill=(240, 245, 252, 232), outline=(255, 255, 255, 255), outline_width=2)
 band = vgradient(640, 64, (52, 104, 190), (28, 66, 140)).convert("RGBA")
 hdr_band = Image.new("RGBA", (640, 380), (0, 0, 0, 0))
@@ -234,15 +257,15 @@ for state, col in (("normal", (38, 84, 168)), ("over", (64, 120, 210)), ("presse
     t = ImageDraw.Draw(b)
     t.text((55, 15), "OK  ▶", font=font(F_SANS_B, 13), fill=WHITE, anchor="mm")
     b.save(p(TD, f"login_{state}.png"))
-shot = cover(load("wall-corner.jpg").convert("RGBA"), 640, 360)
+shot = cover(load("wall-title-globes.jpg").convert("RGBA"), 640, 360)
 small_panel = panel.resize((320, 190), Image.LANCZOS)
-shot.alpha_composite(small_panel, (240, 100))
+shot.alpha_composite(small_panel, (282, 100))
 shot.convert("RGB").save(p(TD, "screenshot.png"))
 
 # ---------------------------------------------------------------------------
 # 6. Plymouth – tło bez paska + elementy paska postępu
-PL = os.path.join(ART, "usr", "share", "plymouth", "themes", "classicos")
-pl_bg = load("wall-waves.jpg").convert("RGB")
+PL = os.path.join(ART, "usr", "share", "plymouth", "themes", "merlin")
+pl_bg = logo_on("bg-soft.jpg", logo_height=0.30, y_center=0.40)
 pl_bg.save(p(PL, "background.png"))
 glass_bar(560, 34, (150, 190, 240), (70, 110, 180), alpha=110).save(p(PL, "progress-trough.png"))
 glass_bar(552, 26, (150, 205, 255), (40, 110, 210)).save(p(PL, "progress-fill.png"))
@@ -260,8 +283,8 @@ bl.resize((12, 12), Image.LANCZOS).save(p(PL, "bullet.png"))
 
 # ---------------------------------------------------------------------------
 # 7. GRUB – motyw (czcionki .pf2 generuje postinst przez grub-mkfont)
-GR = os.path.join(ART, "usr", "share", "grub", "themes", "classicos")
-cover(load("wall-corner.jpg").convert("RGB"), 1920, 1080).save(p(GR, "background.png"))
+GR = os.path.join(ART, "usr", "share", "grub", "themes", "merlin")
+cover(load("wall-title-globes.jpg").convert("RGB"), 1920, 1080).save(p(GR, "background.png"))
 
 
 def nine_slice(prefix, w, h, radius, fill, outline=None):
@@ -284,11 +307,11 @@ nine_slice("progress_highlight", 40, 20, 8, fill=(246, 200, 76, 230))
 
 # ---------------------------------------------------------------------------
 # 8. Calamares – branding
-CB = os.path.join(CAL, "etc", "calamares", "branding", "classicos")
+CB = os.path.join(CAL, "etc", "calamares", "branding", "merlin")
 fit(penguin, 256, 256).save(p(CB, "logo.png"))
-fit(head, 128, 128).save(p(CB, "icon.png"))
+fit(kbutton, 128, 128).save(p(CB, "icon.png"))
 fit(horizontal_logo(300), 760, 240).save(p(CB, "welcome.png"))
-for i, src in enumerate(("wall-waves.jpg", "wall-night.jpg", "wall-globes.jpg", "wall-rays.jpg"), 1):
+for i, src in enumerate(("bg-ribbons.jpg", "bg-space.jpg", "bg-circles.jpg", "bg-stars.jpg"), 1):
     cover(load(src).convert("RGB"), 960, 540).save(p(CB, f"slide{i}.jpg"), quality=88)
 
 print("Zasoby wygenerowane w:", os.path.relpath(ART, ROOT), "i", os.path.relpath(CAL, ROOT))

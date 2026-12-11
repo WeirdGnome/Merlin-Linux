@@ -1,51 +1,46 @@
-# classicOS 1.0 "Spirit"
+# Merlin Linux 1.0 "Spirit"
 
-**Devuan without systemd + Trinity Desktop (classic KDE 3.5) + AppMan.**
+**Devuan without systemd + Trinity Desktop (classic KDE 3.5) + AppImages, ready to work offline.**
 A spiritual successor to Mandrake Linux 9.2: a simple, light and predictable
 desktop on a modern base, visually consistent from the boot loader to the
 desktop, with Merlin the wizard penguin as its mascot.
 
 > [!WARNING]
-> **classicOS is in early development and is not stable yet.** Expect bugs, missing
+> **Merlin Linux is in early development and is not stable yet.** Expect bugs, missing
 > pieces and breaking changes. Do not install it on a machine with data you cannot
 > afford to lose – try it in a virtual machine or from the live USB first.
 >
 > **The version number is provisional.** "1.0 Spirit" is a working label; the
 > version and the release name may still change before the first stable release.
 
-![classicOS desktop with the K Menu](docs/screenshot-desktop-kmenu.png)
+![Merlin Linux](docs/preview-desktop-wallpaper.jpg)
 
-## Screenshots
+## Look
 
-| Boot loader (GRUB) | Boot splash (Plymouth) |
+| Boot splash (Plymouth) | Boot loader (GRUB) background |
 |---|---|
-| ![GRUB](docs/screenshot-grub.png) | ![Plymouth](docs/screenshot-plymouth.png) |
+| ![Plymouth](docs/preview-plymouth.jpg) | ![GRUB](docs/preview-grub-background.jpg) |
 | **Login (TDM)** | **Session splash (ksplash)** |
-| ![TDM](docs/screenshot-tdm-login.png) | ![ksplash](docs/screenshot-ksplash.png) |
-| **Live session (QEMU)** | **Terminal: apt + appman hint** |
-| ![Live session](docs/screenshot-live-qemu.png) | ![Konsole](docs/screenshot-konsole-hint.png) |
-| **Installer (Calamares)** | |
-| ![Calamares](docs/screenshot-calamares.png) | |
+| ![TDM](docs/preview-tdm.jpg) | ![ksplash](docs/preview-ksplash.jpg) |
 
-*The screenshots come from test runs: a QEMU boot of the ISO (GRUB, Plymouth,
-live session) and the built system run under Xvfb (TDM, ksplash, desktop,
-Konsole, Calamares – the disk warnings there are only because the test had no
-disks). The desktop screenshot shows the earlier K Menu icon; the current one is the round
-"classic OS" button visible in the live session.*
+*These are previews of the Merlin Linux theme assets. The system was renamed from its
+working name "classicOS"; real screenshots of a running Merlin Linux build will follow
+after the next ISO build. Software is installed with
+[Merlin Software Center](https://github.com/WeirdGnome/merlin-software-center).*
 
 ## At a glance
 
-| Layer | Component | classicOS look |
+| Layer | Component | Merlin Linux look |
 |---|---|---|
-| Boot loader | GRUB 2 (BIOS + UEFI) | `classicos` theme: wallpaper with Merlin, gold selection |
-| Boot | Plymouth | `classicos` theme: Merlin + glass progress bar |
+| Boot loader | GRUB 2 (BIOS + UEFI) | `merlin` theme: wallpaper with Merlin, gold selection |
+| Boot | Plymouth | `merlin` theme: Merlin + glass progress bar |
 | Init | sysvinit (Devuan), elogind | – |
-| Login | TDM | `classicos` theme: user list panel, like Mandrake's KDM |
-| Session splash | ksplash | `classicOS` theme with flashing icons |
-| Desktop | Trinity R14.1 (KDE 3.5) | **Ia Ora** widget style and window decoration (from the TDE repository, originally by Mandriva), classicOS colour scheme, round "classic OS" K Menu button and K Menu side image |
+| Login | TDM | `merlin` theme: user list panel, like Mandrake's KDM |
+| Session splash | ksplash | `Merlin Linux` theme with flashing icons |
+| Desktop | Trinity R14.1 (KDE 3.5) | **Ia Ora** widget style and window decoration (from the TDE repository, originally by Mandriva), Merlin Linux colour scheme, round Merlin K Menu button and K Menu side image |
 | Compositing | compton-tde | subtle shadows and menu fading, xrender backend (works on any GPU and in VMs) |
 | Software | `apt` (system) + `appman` (AppImages, no root) | hint shown when a terminal opens |
-| Installer | Calamares 3.3 | classicOS branding, slideshow in Polish/English |
+| Installer | Calamares 3.3 | Merlin Linux branding, slideshow in Polish/English |
 
 ## Quick start
 
@@ -53,7 +48,7 @@ disks). The desktop screenshot shows the earlier K Menu icon; the current one is
 # on Devuan / Debian / Ubuntu, as root
 apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
             grub-common mtools dosfstools curl xz-utils dpkg-dev
-sudo ./build.sh              # full build → out/classicOS-1.0-amd64.iso (~1.2 GB)
+sudo ./build.sh              # full build → out/MerlinLinux-1.0-amd64.iso (~1.2 GB)
 ```
 
 Stages can be run separately: `bootstrap system packages configure pool squashfs iso`
@@ -64,8 +59,8 @@ You need about 15 GB of free space.
 
 The repository contains `.github/workflows/build-iso.yml`:
 
-- **Manual build:** *Actions → Build classicOS ISO → Run workflow*. The ISO and its
-  SHA-256 checksum appear as the `classicOS-iso` artifact of the run (kept 14 days).
+- **Manual build:** *Actions → Build Merlin Linux ISO → Run workflow*. The ISO and its
+  SHA-256 checksum appear as the `merlin-linux-iso` artifact of the run (kept 14 days).
 - **Release:** push a version tag (`git tag v1.0.0 && git push origin v1.0.0`) – the
   ISO is built and attached to a GitHub Release.
 
@@ -74,11 +69,11 @@ A build takes roughly 30–60 minutes on a GitHub-hosted runner.
 Testing in QEMU:
 
 ```bash
-qemu-system-x86_64 -enable-kvm -m 4096 -cdrom out/classicOS-1.0-amd64.iso                                 # BIOS
-qemu-system-x86_64 -enable-kvm -m 4096 -bios /usr/share/ovmf/OVMF.fd -cdrom out/classicOS-1.0-amd64.iso  # UEFI
+qemu-system-x86_64 -enable-kvm -m 4096 -cdrom out/MerlinLinux-1.0-amd64.iso                                 # BIOS
+qemu-system-x86_64 -enable-kvm -m 4096 -bios /usr/share/ovmf/OVMF.fd -cdrom out/MerlinLinux-1.0-amd64.iso  # UEFI
 ```
 
-Live session: user `live`, password `live`, automatic login, **Install classicOS**
+Live session: user `live`, password `live`, automatic login, **Install Merlin Linux**
 icon on the desktop.
 
 The Devuan `merged` repository redirects Debian packages to random mirrors; when one
@@ -91,26 +86,26 @@ apt with `Acquire::Retries` and repeated attempts).
 build.sh                      ISO build (debootstrap → chroot → squashfs → grub-mkrescue)
 config/build.conf             version, name, mirrors, language, time zone, live user
 config/packages/*.list        package lists (checked against Devuan Excalibur and TDE R14.1.x indexes)
-scripts/build-packages.sh     builds the classicOS .deb packages (no root needed)
+scripts/build-packages.sh     builds the Merlin Linux .deb packages (no root needed)
 artwork/source/               original artwork (Merlin, logo, wallpapers, K Menu button)
 artwork/generate.py           generates all theme assets from artwork/source
-packages/                     classicOS package source trees
+packages/                     Merlin Linux package source trees
 docs/                         screenshots
 ```
 
-### classicOS packages
+### Merlin Linux packages
 
 | Package | Contents |
 |---|---|
-| `classicos-base-files` | `os-release`, `issue`, `lsb-release` (taken over with `dpkg-divert`, so Devuan updates keep working), terminal hint, Trinity APT source, GRUB name and theme |
-| `classicos-artwork` | GRUB, Plymouth, TDM and ksplash themes, K Menu side image, icons, logos, wallpapers |
-| `classicos-desktop-settings` | TDE defaults in `/etc/trinity/` (Ia Ora, colours, wallpaper, K Menu, ksplash, no KPersonalizer wizard or release-notes pop-ups), TDM theme, compositor, notification sounds through PipeWire, PipeWire autostart without systemd, desktop shortcuts on first login, GTK look |
-| `classicos-appman-support` | all AppMan dependencies (core and optional) + the `appman` command |
-| `classicos-calamares-settings` | Calamares configuration and branding, offline GRUB installation from `/pool` |
-| `classicos-live` | live-session autologin and installer icon (removed after installation) |
-| `classicos-desktop` | metapackage tying everything together |
+| `merlin-base-files` | `os-release`, `issue`, `lsb-release` (taken over with `dpkg-divert`, so Devuan updates keep working), terminal hint, Trinity APT source, GRUB name and theme |
+| `merlin-artwork` | GRUB, Plymouth, TDM and ksplash themes, K Menu side image, icons, logos, wallpapers |
+| `merlin-desktop-settings` | TDE defaults in `/etc/trinity/` (Ia Ora, colours, wallpaper, K Menu, ksplash, no KPersonalizer wizard or release-notes pop-ups), TDM theme, compositor, notification sounds through PipeWire, PipeWire autostart without systemd, desktop shortcuts on first login, GTK look |
+| `merlin-appman-support` | all AppMan dependencies (core and optional) + the `appman` command |
+| `merlin-calamares-settings` | Calamares configuration and branding, offline GRUB installation from `/pool` |
+| `merlin-live` | live-session autologin and installer icon (removed after installation) |
+| `merlin-desktop` | metapackage tying everything together |
 
-The packages are meant to be published in a classicOS APT repository, so look and
+The packages are meant to be published in a Merlin Linux APT repository, so look and
 settings changes reach users through a normal `apt upgrade`.
 
 ## Terminal: apt and appman
@@ -118,13 +113,13 @@ settings changes reach users through a normal `apt upgrade`.
 When a terminal opens (and on text-console login) the user sees:
 
 ```
-  ★ classicOS 1.0 (Spirit)
+  ★ Merlin Linux 1.0 (Spirit)
   │ System packages (kernel, libraries, desktop):  apt
   │     sudo apt update && sudo apt full-upgrade    update the system
   │ Applications (AppImage, no root needed):      appman
   │     appman -q name   search      appman -i name   install
   │     appman -u        update      appman -R name   remove
-  └ More: appman -h   Hide this hint: classicos-hint --off
+  └ More: appman -h   Hide this hint: merlin-hint --off
 ```
 
 The message is in Polish or English depending on `LANG`. It is loaded from
@@ -133,11 +128,11 @@ The message is in Polish or English depending on `LANG`. It is loaded from
 **AppMan** is a per-user program that updates itself, so the system ships only an
 `/usr/bin/appman` launcher. On first use it installs AppMan into `~/.local/bin`
 (from the network, or offline from the copy bundled at build time in
-`/usr/share/classicos/appman/`) and sets the application directory to
+`/usr/share/merlin/appman/`) and sets the application directory to
 `~/Applications`, so AppMan asks no questions on first start. All dependencies
 listed by AppMan (coreutils, curl, grep, sed, wget, 7z, ar, column, file,
 notify-send, tar, unzip, xz…) plus FUSE for AppImages (`libfuse2t64`, `fuse3`) and
-`zsync` are dependencies of `classicos-appman-support`.
+`zsync` are dependencies of `merlin-appman-support`.
 
 ## Hardware and multimedia
 
@@ -168,10 +163,10 @@ the Plymouth theme.
 ## Customisation
 
 - **Name, version, URLs, language, time zone:** `config/build.conf`
-  (set `CLASSICOS_HOME_URL`, `CLASSICOS_BUG_URL`, `CLASSICOS_MAINTAINER` – they currently hold placeholders).
+ .
 - **Artwork:** replace files in `artwork/source/` and run `python3 artwork/generate.py`.
 - **Packages:** `config/packages/*.list` (one package per line, `#` starts a comment).
-- **Desktop defaults:** `packages/classicos-desktop-settings/etc/trinity/` (TDE's global config directory on Devuan; user settings in `~/.trinity` take precedence).
+- **Desktop defaults:** `packages/merlin-desktop-settings/etc/trinity/` (TDE's global config directory on Devuan; user settings in `~/.trinity` take precedence).
 - **Another style instead of Ia Ora:** change `widgetStyle` in `tdeglobals` and `PluginLib` in `twinrc` (e.g. `plastik` / `twin3_plastik`).
 
 ## Status and known limitations
@@ -189,6 +184,6 @@ the Plymouth theme.
 
 ## Credits
 
-- Merlin, the classicOS logo and wallpapers: classicOS project artwork.
+- Merlin, the Merlin Linux logo and wallpapers: Merlin Linux project artwork (WeirdGnome).
 - Splash-bar icons: Crystal SVG from Trinity (`tdebase-data-trinity`, LGPL).
 - AppMan / AM by ivan-hc (GPL-3.0), bundled for offline first use.

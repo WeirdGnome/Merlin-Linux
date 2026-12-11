@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=classicOS
-Description=classicOS boot splash – Merlin z paskiem postępu
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/classicos
-ScriptFile=/usr/share/plymouth/themes/classicos/classicos.script

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Otwiera terminal z krótką instrukcją AppMan (pozycja w menu / ikona).
+INNER='clear; /usr/bin/merlin-hint 2>/dev/null; echo; appman -l 2>/dev/null | head -n 25; echo; export MERLIN_HINT_SHOWN=1; exec bash -i'
+if command -v konsole >/dev/null 2>&1; then
+    exec konsole -e sh -c "$INNER"
+elif command -v x-terminal-emulator >/dev/null 2>&1; then
+    exec x-terminal-emulator -e sh -c "$INNER"
+fi

@@ -1,5 +1,5 @@
 #!/bin/bash
-# classicOS – budowanie pakietów .deb z katalogu packages/
+# Merlin Linux – budowanie pakietów .deb z katalogu packages/
 #
 # Użycie: scripts/build-packages.sh [--offline] [katalog_wyjściowy]
 #   --offline   nie pobieraj AppMan (starter pobierze go przy pierwszym użyciu)
@@ -27,7 +27,7 @@ RECOMMENDS="$(cat "$PROJECT"/config/packages/{30,40,50}-*.list \
 
 TZ_REGION="${DEFAULT_TIMEZONE%%/*}"
 TZ_ZONE="${DEFAULT_TIMEZONE#*/}"
-CODENAME_LC="$(echo "$CLASSICOS_CODENAME" | tr '[:upper:]' '[:lower:]')"
+CODENAME_LC="$(echo "$MERLIN_CODENAME" | tr '[:upper:]' '[:lower:]')"
 
 substitute() {
     # Podstawia @ZMIENNE@ we wszystkich plikach tekstowych podanego drzewa
@@ -36,13 +36,13 @@ substitute() {
         grep -Iq . "$f" 2>/dev/null || continue      # pomiń pliki binarne
         grep -q '@[A-Z_]*@' "$f" || continue
         sed -i \
-            -e "s|@VERSION@|$CLASSICOS_VERSION|g" \
-            -e "s|@CODENAME@|$CLASSICOS_CODENAME|g" \
+            -e "s|@VERSION@|$MERLIN_VERSION|g" \
+            -e "s|@CODENAME@|$MERLIN_CODENAME|g" \
             -e "s|@CODENAME_LC@|$CODENAME_LC|g" \
             -e "s|@SUITE@|$DEVUAN_SUITE|g" \
-            -e "s|@HOME_URL@|$CLASSICOS_HOME_URL|g" \
-            -e "s|@BUG_URL@|$CLASSICOS_BUG_URL|g" \
-            -e "s|@MAINTAINER@|$CLASSICOS_MAINTAINER|g" \
+            -e "s|@HOME_URL@|$MERLIN_HOME_URL|g" \
+            -e "s|@BUG_URL@|$MERLIN_BUG_URL|g" \
+            -e "s|@MAINTAINER@|$MERLIN_MAINTAINER|g" \
             -e "s|@TDE_MIRROR@|$TDE_MIRROR|g" \
             -e "s|@TZ_REGION@|$TZ_REGION|g" \
             -e "s|@TZ_ZONE@|$TZ_ZONE|g" \
@@ -62,7 +62,7 @@ for src in "$PROJECT"/packages/*/; do
 done
 
 # --- AppMan dołączony do systemu (kopia offline) ---------------------------
-AM_DST="$STAGE/classicos-appman-support/usr/share/classicos/appman/APP-MANAGER"
+AM_DST="$STAGE/merlin-appman-support/usr/share/merlin/appman/APP-MANAGER"
 if [ "$OFFLINE" -eq 0 ]; then
     log "pobieranie AppMan z $APPMAN_URL"
     if curl -fsSL --max-time 60 "$APPMAN_URL" -o "$AM_DST.tmp" && head -n1 "$AM_DST.tmp" | grep -q '^#!'; then

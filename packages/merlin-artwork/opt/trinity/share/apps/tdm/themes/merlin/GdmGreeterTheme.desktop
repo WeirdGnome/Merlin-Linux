@@ -1,0 +1,8 @@
+[GdmGreeterTheme]
+Encoding=UTF-8
+Greeter=merlin.xml
+Name=Merlin Linux
+Description=Merlin Linux login theme (Merlin)
+Description[pl]=Motyw logowania Merlin Linux (Merlin)
+Author=Merlin Linux Project
+Screenshot=screenshot.png

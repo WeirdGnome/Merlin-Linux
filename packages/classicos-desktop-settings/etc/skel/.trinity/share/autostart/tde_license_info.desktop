@@ -1,7 +1,0 @@
-[Desktop Entry]
-# classicOS: bez okien "Release Notes" i licencji TDE przy pierwszym logowaniu
-# (dostępne w Centrum pomocy TDE)
-Type=Application
-Name=tde_license_info
-Exec=true
-Hidden=true

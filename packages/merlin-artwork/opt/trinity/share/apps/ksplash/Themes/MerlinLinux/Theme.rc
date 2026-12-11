@@ -1,0 +1,12 @@
+# Merlin Linux – ekran powitalny TDE (silnik Default)
+[KSplash Theme: MerlinLinux]
+Name = Merlin Linux
+Description = Merlin Linux @VERSION@ "@CODENAME@" – Merlin
+Description[pl] = Merlin Linux @VERSION@ „@CODENAME@” – Merlin
+Version = @VERSION@
+Author = Merlin Linux Project
+Engine = Default
+Icons Flashing = true
+Always Show Progress = false
+Label Foreground = #FFFFFF
+Icon Offsets = 0, 0, 0, 0, 0, 0, 0

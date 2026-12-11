@@ -1,6 +1,0 @@
-# Trinity Desktop Environment (TDE) – pulpit classicOS
-Types: deb
-URIs: @TDE_MIRROR@
-Suites: @SUITE@
-Components: main deps
-# Klucze: pakiet trinity-keyring (/etc/apt/trusted.gpg.d)

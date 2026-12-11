@@ -1,0 +1,9 @@
+[General]
+LegacyKMenu=true
+
+[KMenu]
+CustomIcon=/usr/share/icons/hicolor/48x48/apps/merlin-menu.png
+UseSidePixmap=true
+SideName=merlin_kside.png
+SideTileName=merlin_kside_tile.png
+UseSearchBar=true

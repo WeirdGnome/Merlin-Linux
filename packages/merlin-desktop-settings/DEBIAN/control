@@ -1,0 +1,15 @@
+Package: merlin-desktop-settings
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: x11
+Priority: optional
+Depends: merlin-artwork (>= @VERSION@), pulseaudio-utils, tdebase-trinity, tdm-trinity, tde-style-ia-ora-trinity, pipewire, pipewire-pulse, wireplumber
+Conflicts: desktop-base-trinity
+Replaces: desktop-base-trinity
+Provides: desktop-base-trinity
+Description: Merlin Linux - domyślne ustawienia pulpitu Trinity (KDE 3.5)
+ Profil TDE: styl i dekoracje Ia Ora (Mandriva), schemat kolorów Merlin Linux,
+ tapeta, ekran powitalny ksplash, menu z bocznym paskiem jak w Mandrake 9.x,
+ motyw ekranu logowania TDM, autostart PipeWire bez systemd oraz spójny
+ wygląd aplikacji GTK.

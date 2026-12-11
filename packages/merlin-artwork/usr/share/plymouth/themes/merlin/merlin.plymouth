@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Merlin Linux
+Description=Merlin Linux boot splash – Merlin z paskiem postępu
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/merlin
+ScriptFile=/usr/share/plymouth/themes/merlin/merlin.script
