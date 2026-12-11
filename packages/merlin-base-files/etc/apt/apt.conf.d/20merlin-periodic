@@ -1,0 +1,7 @@
+// Merlin Linux: refresh the package lists once a day (cron.daily/apt-compat),
+// so the tray icon can announce system updates and Merlin Software Center
+// has a current list of system programs. Nothing is installed automatically.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Download-Upgradeable-Packages "0";
+APT::Periodic::Unattended-Upgrade "0";
+APT::Periodic::AutocleanInterval "7";

@@ -120,21 +120,30 @@ stick, install the system, then install programs from your own AppImage collecti
   shows AppImages from `~/AppImages`, any folder you add, and USB sticks / DVDs / disks it
   detects automatically – install, update and remove with one click, or just
   double-click an `.AppImage` file.
-- **With a network connection** AppMan (`appman`) installs programs from its online
-  catalogue. Its modules are bundled on the medium, so `appman --launcher file.AppImage`
-  also works offline.
+- **With a network connection** the same window also installs programs from the AppMan
+  online catalogue and **system programs from the Devuan repositories** (with descriptions,
+  icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a
+  tray icon announces updates of everything – AppImages, AppMan programs and the system.
+  Its modules are bundled on the medium, so `appman --launcher file.AppImage` also works
+  offline.
+- **AppStream for Devuan:** Devuan publishes no AppStream metadata, so software centers
+  show empty lists. Merlin fetches Debian's metadata for the matching suite after every
+  `apt update` (`/usr/libexec/merlin-software-center/merlin-appstream-sync`), which also
+  makes `appstreamcli` and other AppStream tools work. Package lists are refreshed once a
+  day (`/etc/apt/apt.conf.d/20merlin-periodic`); nothing is installed automatically.
 
-## Terminal: apt, Merlin Software Center and appman
+## Terminal: Merlin Software Center, apt and appman
 
 When a terminal opens (and on text-console login) the user sees:
 
 ```
   ★ Merlin Linux 1.0 (Spirit)
-  │ System packages (kernel, libraries, desktop):    apt
+  │ Programs – AppImages from disk/USB/DVD,
+  │   system programs, .deb files, updates:           Merlin Software Center
+  │     K Menu → System, or double-click an .AppImage or .deb file
+  │ In a terminal: system packages                   apt
   │     sudo apt update && sudo apt full-upgrade     update the system
-  │ AppImage programs from disk, USB stick, DVD:     Merlin Software Center
-  │     K Menu → System, or double-click an .AppImage file
-  │ Programs from the internet (no root needed):     appman
+  │ In a terminal: AppImages from the internet:      appman
   │     appman -q name   search      appman -i name   install
   │     appman -u        update      appman -R name   remove
   └ More: appman -h   Hide this hint: merlin-hint --off

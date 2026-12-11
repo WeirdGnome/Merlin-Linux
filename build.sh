@@ -38,7 +38,7 @@ in_chroot() {
         HOME=/root TERM="${TERM:-linux}" LANG=C.UTF-8 \
         PATH=/usr/sbin:/usr/bin:/sbin:/bin \
         DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \
-        MERLIN_NO_INITRAMFS=1 \
+        MERLIN_NO_INITRAMFS=1 MERLIN_NO_APPSTREAM=1 \
         "$@"
 }
 
