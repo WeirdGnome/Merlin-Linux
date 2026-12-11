@@ -73,10 +73,10 @@ Presentation {
     }
     ClassicSlide {
         picture: "slide3.jpg"
-        heading: presentation.t("Programy przez AppMan", "Applications via AppMan")
+        heading: presentation.t("Programy bez internetu", "Programs without internet")
         body: presentation.t(
-            "System aktualizujesz przez apt. Programy instalujesz bez roota poleceniem appman, np. appman -i libreoffice – trafiają do ~/Applications.",
-            "Update the system with apt. Install programs without root using appman, e.g. appman -i libreoffice – they live in ~/Applications.")
+            "Merlin Software Center instaluje programy AppImage z Twojej kolekcji – z folderu, pendrive'a albo płyty DVD. Wystarczy dwuklik na pliku. Gdy jest sieć, możesz też użyć appman.",
+            "Merlin Software Center installs AppImage programs from your collection – a folder, a USB stick or a DVD. Just double-click a file. With a network connection you can also use appman.")
     }
     ClassicSlide {
         picture: "slide4.jpg"

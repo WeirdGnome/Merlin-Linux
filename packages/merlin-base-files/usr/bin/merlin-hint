@@ -1,5 +1,6 @@
 #!/bin/sh
-# merlin-hint – krótka ściąga: apt = system, appman = programy.
+# merlin-hint – krótka ściąga: apt = system, Merlin Software Center = programy
+# z dysku/pendrive'a/DVD, appman = programy z internetu.
 FLAG="${XDG_CONFIG_HOME:-$HOME/.config}/merlin/no-terminal-hint"
 case "$1" in
     --off) mkdir -p "$(dirname "$FLAG")" && touch "$FLAG"; echo "OK"; exit 0 ;;
@@ -19,9 +20,11 @@ case "${LC_ALL:-${LC_MESSAGES:-$LANG}}" in
 pl*)
 cat <<MSG
 ${BL}${B}  ★ ${PRETTY_NAME:-Merlin Linux}${N}
-${BL}  │${N} ${B}Pakiety systemowe${N} (jądro, biblioteki, pulpit):  ${Y}${B}apt${N}
-${BL}  │${N}     ${C}${SUDO}apt update && ${SUDO}apt full-upgrade${N}    aktualizacja systemu
-${BL}  │${N} ${B}Programy${N} (AppImage, bez uprawnień roota):      ${Y}${B}appman${N}
+${BL}  │${N} ${B}Pakiety systemowe${N} (jądro, biblioteki, pulpit):   ${Y}${B}apt${N}
+${BL}  │${N}     ${C}${SUDO}apt update && ${SUDO}apt full-upgrade${N}     aktualizacja systemu
+${BL}  │${N} ${B}Programy AppImage${N} z dysku, pendrive'a, DVD:      ${Y}${B}Merlin Software Center${N}
+${BL}  │${N}     menu K → System, albo dwuklik na pliku .AppImage
+${BL}  │${N} ${B}Programy z internetu${N} (bez roota):                ${Y}${B}appman${N}
 ${BL}  │${N}     ${C}appman -q nazwa${N}  szukaj      ${C}appman -i nazwa${N}  zainstaluj
 ${BL}  │${N}     ${C}appman -u${N}        aktualizuj  ${C}appman -R nazwa${N}  usuń
 ${BL}  └${N} Więcej: ${C}appman -h${N}   Ukryj tę podpowiedź: ${C}merlin-hint --off${N}
@@ -30,9 +33,11 @@ MSG
 *)
 cat <<MSG
 ${BL}${B}  ★ ${PRETTY_NAME:-Merlin Linux}${N}
-${BL}  │${N} ${B}System packages${N} (kernel, libraries, desktop):  ${Y}${B}apt${N}
-${BL}  │${N}     ${C}${SUDO}apt update && ${SUDO}apt full-upgrade${N}    update the system
-${BL}  │${N} ${B}Applications${N} (AppImage, no root needed):      ${Y}${B}appman${N}
+${BL}  │${N} ${B}System packages${N} (kernel, libraries, desktop):    ${Y}${B}apt${N}
+${BL}  │${N}     ${C}${SUDO}apt update && ${SUDO}apt full-upgrade${N}     update the system
+${BL}  │${N} ${B}AppImage programs${N} from disk, USB stick, DVD:     ${Y}${B}Merlin Software Center${N}
+${BL}  │${N}     K Menu → System, or double-click an .AppImage file
+${BL}  │${N} ${B}Programs from the internet${N} (no root needed):     ${Y}${B}appman${N}
 ${BL}  │${N}     ${C}appman -q name${N}   search      ${C}appman -i name${N}   install
 ${BL}  │${N}     ${C}appman -u${N}        update      ${C}appman -R name${N}   remove
 ${BL}  └${N} More: ${C}appman -h${N}   Hide this hint: ${C}merlin-hint --off${N}

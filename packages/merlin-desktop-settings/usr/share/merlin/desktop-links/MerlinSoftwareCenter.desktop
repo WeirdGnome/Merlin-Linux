@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Merlin Software Center
+Name[pl]=Merlin – programy
+Comment=Install AppImage programs from folders, USB sticks and DVDs
+Comment[pl]=Instaluj programy AppImage z folderów, pendrive'ów i płyt DVD
+Exec=merlin-software-center
+Icon=merlin-software-center
+Terminal=false

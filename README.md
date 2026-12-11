@@ -48,6 +48,7 @@ after the next ISO build. Software is installed with
 # on Devuan / Debian / Ubuntu, as root
 apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
             grub-common mtools dosfstools curl xz-utils dpkg-dev
+sudo scripts/fetch-merlin-software-center.sh   # Merlin Software Center package
 sudo ./build.sh              # full build → out/MerlinLinux-1.0-amd64.iso (~1.2 GB)
 ```
 
@@ -100,7 +101,7 @@ docs/                         screenshots
 | `merlin-base-files` | `os-release`, `issue`, `lsb-release` (taken over with `dpkg-divert`, so Devuan updates keep working), terminal hint, Trinity APT source, GRUB name and theme |
 | `merlin-artwork` | GRUB, Plymouth, TDM and ksplash themes, K Menu side image, icons, logos, wallpapers |
 | `merlin-desktop-settings` | TDE defaults in `/etc/trinity/` (Ia Ora, colours, wallpaper, K Menu, ksplash, no KPersonalizer wizard or release-notes pop-ups), TDM theme, compositor, notification sounds through PipeWire, PipeWire autostart without systemd, desktop shortcuts on first login, GTK look |
-| `merlin-appman-support` | all AppMan dependencies (core and optional) + the `appman` command |
+| `merlin-appman-support` | all AppMan dependencies (core and optional), the `appman` command and bundled AppMan modules for offline use |
 | `merlin-calamares-settings` | Calamares configuration and branding, offline GRUB installation from `/pool` |
 | `merlin-live` | live-session autologin and installer icon (removed after installation) |
 | `merlin-desktop` | metapackage tying everything together |
@@ -108,15 +109,32 @@ docs/                         screenshots
 The packages are meant to be published in a Merlin Linux APT repository, so look and
 settings changes reach users through a normal `apt upgrade`.
 
-## Terminal: apt and appman
+## Works offline
+
+Merlin Linux is designed for a computer **without internet access**: boot the DVD or USB
+stick, install the system, then install programs from your own AppImage collection.
+
+- **Installation** needs no network: GRUB packages for BIOS and UEFI are on the medium
+  (`/pool`), and all drivers, firmware and codecs are included.
+- **Programs:** [Merlin Software Center](https://github.com/WeirdGnome/merlin-software-center)
+  shows AppImages from `~/AppImages`, any folder you add, and USB sticks / DVDs / disks it
+  detects automatically – install, update and remove with one click, or just
+  double-click an `.AppImage` file.
+- **With a network connection** AppMan (`appman`) installs programs from its online
+  catalogue. Its modules are bundled on the medium, so `appman --launcher file.AppImage`
+  also works offline.
+
+## Terminal: apt, Merlin Software Center and appman
 
 When a terminal opens (and on text-console login) the user sees:
 
 ```
   ★ Merlin Linux 1.0 (Spirit)
-  │ System packages (kernel, libraries, desktop):  apt
-  │     sudo apt update && sudo apt full-upgrade    update the system
-  │ Applications (AppImage, no root needed):      appman
+  │ System packages (kernel, libraries, desktop):    apt
+  │     sudo apt update && sudo apt full-upgrade     update the system
+  │ AppImage programs from disk, USB stick, DVD:     Merlin Software Center
+  │     K Menu → System, or double-click an .AppImage file
+  │ Programs from the internet (no root needed):     appman
   │     appman -q name   search      appman -i name   install
   │     appman -u        update      appman -R name   remove
   └ More: appman -h   Hide this hint: merlin-hint --off
@@ -128,11 +146,14 @@ The message is in Polish or English depending on `LANG`. It is loaded from
 **AppMan** is a per-user program that updates itself, so the system ships only an
 `/usr/bin/appman` launcher. On first use it installs AppMan into `~/.local/bin`
 (from the network, or offline from the copy bundled at build time in
-`/usr/share/merlin/appman/`) and sets the application directory to
-`~/Applications`, so AppMan asks no questions on first start. All dependencies
-listed by AppMan (coreutils, curl, grep, sed, wget, 7z, ar, column, file,
-notify-send, tar, unzip, xz…) plus FUSE for AppImages (`libfuse2t64`, `fuse3`) and
+`/usr/share/merlin/appman/`), copies the bundled modules and sets the application
+directory to `~/Applications`, so AppMan asks no questions on first start. All
+dependencies listed by AppMan plus FUSE for AppImages (`libfuse2t64`, `fuse3`) and
 `zsync` are dependencies of `merlin-appman-support`.
+
+**Merlin Software Center** is built from its own repository: `build.sh` installs the
+`.deb` found in `work/extra-debs/`, which `scripts/fetch-merlin-software-center.sh`
+downloads from the latest release or builds from source.
 
 ## Hardware and multimedia
 

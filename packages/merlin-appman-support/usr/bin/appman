@@ -23,8 +23,24 @@ if [ "$(id -u)" -eq 0 ]; then
     exit 1
 fi
 
+# Moduły AppMan z płyty (AppMan pobiera je z sieci przy pierwszym użyciu
+# polecenia) – dzięki nim np. "appman --launcher plik.AppImage" działa offline.
+install_modules() {
+    [ -d "$BUNDLED_MODULES" ] || return 0
+    [ -f "$CONFDIR/appman-config" ] || return 0
+    apps="$(head -n1 "$CONFDIR/appman-config")"
+    case "$apps" in /*) ;; *) apps="$HOME/$apps" ;; esac
+    mkdir -p "$apps/appman/modules" 2>/dev/null || return 0
+    for m in "$BUNDLED_MODULES"/*.am; do
+        [ -e "$m" ] || continue
+        [ -e "$apps/appman/modules/$(basename "$m")" ] || cp "$m" "$apps/appman/modules/"
+    done
+}
+BUNDLED_MODULES=/usr/share/merlin/appman/modules
+
 # Nie uruchamiaj samego siebie, jeśli ~/.local/bin/appman to ten plik
 if [ -x "$REAL" ] && [ "$(readlink -f "$REAL")" != "$(readlink -f "$0")" ]; then
+    install_modules
     exec "$REAL" "$@"
 fi
 
@@ -53,6 +69,7 @@ if [ ! -f "$CONFDIR/appman-config" ]; then
     echo "Applications" > "$CONFDIR/appman-config"
 fi
 
+install_modules
 say "Gotowe. Programy będą instalowane w ~/Applications." \
     "Done. Programs will be installed into ~/Applications."
 exec "$REAL" "$@"

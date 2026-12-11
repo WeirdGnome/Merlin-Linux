@@ -228,8 +228,15 @@ stage_packages() {
     rm -rf "$CHROOT/tmp/merlin-debs"
     mkdir -p "$CHROOT/tmp/merlin-debs"
     cp "$DEBS"/*.deb "$CHROOT/tmp/merlin-debs/"
+    # dodatkowe pakiety (np. Merlin Software Center – scripts/fetch-merlin-software-center.sh)
+    if ls "$EXTRA_DEBS"/*.deb >/dev/null 2>&1; then
+        info "dodatkowe pakiety: $(cd "$EXTRA_DEBS" && ls -- *.deb | tr '\n' ' ')"
+        cp "$EXTRA_DEBS"/*.deb "$CHROOT/tmp/merlin-debs/"
+    else
+        info "UWAGA: brak Merlin Software Center w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh)"
+    fi
     local debs=() d
-    for d in "$DEBS"/*.deb; do debs+=("/tmp/merlin-debs/$(basename "$d")"); done
+    for d in "$CHROOT"/tmp/merlin-debs/*.deb; do debs+=("/tmp/merlin-debs/$(basename "$d")"); done
     apt_in install --reinstall "${debs[@]}"
     rm -rf "$CHROOT/tmp/merlin-debs"
     # od teraz źródło Trinity dostarcza pakiet merlin-base-files

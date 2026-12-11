@@ -73,6 +73,20 @@ if [ "$OFFLINE" -eq 0 ]; then
         rm -f "$AM_DST.tmp"
         log "UWAGA: nie udało się pobrać AppMan – starter pobierze go przy pierwszym użyciu"
     fi
+    # moduły AppMan (pobierane przez niego przy pierwszym użyciu polecenia) –
+    # dołączone, żeby np. "appman --launcher plik.AppImage" działało offline
+    MOD_DST="$(dirname "$AM_DST")/modules"
+    mkdir -p "$MOD_DST"
+    for m in database.am install.am management.am template.am; do
+        if curl -fsSL --max-time 60 "${APPMAN_URL%/APP-MANAGER}/modules/$m" -o "$MOD_DST/$m.tmp" \
+           && [ -s "$MOD_DST/$m.tmp" ]; then
+            mv "$MOD_DST/$m.tmp" "$MOD_DST/$m"
+        else
+            rm -f "$MOD_DST/$m.tmp"
+            log "UWAGA: brak modułu AppMan $m"
+        fi
+    done
+    log "moduły AppMan: $(ls "$MOD_DST" | tr '\n' ' ')"
 fi
 
 # --- Uprawnienia i budowanie ------------------------------------------------
