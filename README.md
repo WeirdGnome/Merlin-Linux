@@ -217,3 +217,10 @@ the Plymouth theme.
 - Merlin, the Merlin Linux logo and wallpapers: Merlin Linux project artwork (Mateusz Zimniak).
 - Splash-bar icons: Crystal SVG from Trinity (`tdebase-data-trinity`, LGPL).
 - AppMan / AM by ivan-hc (GPL-3.0), bundled for offline first use.
+
+## License
+
+The build scripts, configuration and the Merlin Linux packages in this repository are
+licensed under the **GNU General Public License v3.0 or later** – see [COPYING](COPYING).
+© 2026 Mateusz Zimniak. The artwork (Merlin, logos, wallpapers) is not covered by this
+license; the bundled third-party components keep their own licenses (see Credits).
