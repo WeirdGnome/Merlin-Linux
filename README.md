@@ -214,6 +214,6 @@ the Plymouth theme.
 
 ## Credits
 
-- Merlin, the Merlin Linux logo and wallpapers: Merlin Linux project artwork (WeirdGnome).
+- Merlin, the Merlin Linux logo and wallpapers: Merlin Linux project artwork (Mateusz Zimniak).
 - Splash-bar icons: Crystal SVG from Trinity (`tdebase-data-trinity`, LGPL).
 - AppMan / AM by ivan-hc (GPL-3.0), bundled for offline first use.
