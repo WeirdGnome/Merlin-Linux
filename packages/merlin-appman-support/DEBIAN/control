@@ -10,6 +10,6 @@ Description: Merlin Linux - AppMan: instalacja programów bez roota
  Zależności podstawowe i opcjonalne AppMan (ivan-hc/AM) oraz polecenie
  "appman", które przy pierwszym uruchomieniu instaluje AppMan w
  ~/.local/bin użytkownika (z kopii dołączonej do systemu lub z sieci)
- i ustawia katalog programów na ~/Applications.
+ i ustawia katalog programów na ~/AppImages/AppMan.
  .
  Pakiety systemowe: apt. Programy (AppImage): appman.

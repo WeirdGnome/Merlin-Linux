@@ -63,13 +63,14 @@ chmod 0755 "$TMP"
 mv "$TMP" "$REAL"
 trap - EXIT
 
-# Katalog programów: ~/Applications (bez pytania przy pierwszym starcie)
+# Katalog programów: ~/AppImages/AppMan – razem z kolekcją AppImage
+# (bez pytania przy pierwszym starcie)
 if [ ! -f "$CONFDIR/appman-config" ]; then
     mkdir -p "$CONFDIR"
-    echo "Applications" > "$CONFDIR/appman-config"
+    echo "AppImages/AppMan" > "$CONFDIR/appman-config"
 fi
 
 install_modules
-say "Gotowe. Programy będą instalowane w ~/Applications." \
-    "Done. Programs will be installed into ~/Applications."
+say "Gotowe. Programy będą instalowane w ~/AppImages/AppMan." \
+    "Done. Programs will be installed into ~/AppImages/AppMan."
 exec "$REAL" "$@"

@@ -147,7 +147,7 @@ The message is in Polish or English depending on `LANG`. It is loaded from
 `/usr/bin/appman` launcher. On first use it installs AppMan into `~/.local/bin`
 (from the network, or offline from the copy bundled at build time in
 `/usr/share/merlin/appman/`), copies the bundled modules and sets the application
-directory to `~/Applications`, so AppMan asks no questions on first start. All
+directory to `~/AppImages/AppMan` (next to your AppImage collection), so AppMan asks no questions on first start. All
 dependencies listed by AppMan plus FUSE for AppImages (`libfuse2t64`, `fuse3`) and
 `zsync` are dependencies of `merlin-appman-support`.
 
