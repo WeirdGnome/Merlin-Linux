@@ -257,15 +257,6 @@ lk.resize((32, 32), Image.LANCZOS).save(p(PL, "lock.png"))
 bl = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
 ImageDraw.Draw(bl).ellipse((4, 4, 44, 44), fill=(40, 70, 140, 255))
 bl.resize((12, 12), Image.LANCZOS).save(p(PL, "bullet.png"))
-# podgląd (dla dokumentacji)
-pv = pl_bg.convert("RGBA")
-tr = Image.open(os.path.join(PL, "progress-trough.png"))
-fl = Image.open(os.path.join(PL, "progress-fill.png"))
-bx = (pv.width - tr.width) // 2
-by = int(pv.height * 0.74)
-pv.alpha_composite(tr, (bx, by))
-pv.alpha_composite(fl.crop((0, 0, int(fl.width * 0.6), fl.height)), (bx + 4, by + 4))
-pv.convert("RGB").save(p(ROOT, "docs", "preview-plymouth.jpg"), quality=88)
 
 # ---------------------------------------------------------------------------
 # 7. GRUB – motyw (czcionki .pf2 generuje postinst przez grub-mkfont)

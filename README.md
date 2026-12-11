@@ -1,126 +1,175 @@
-# classicOS 1.0 „Spirit”
+# classicOS 1.0 "Spirit"
 
-**Devuan bez systemd + Trinity Desktop (klasyczne KDE 3.5) + AppMan.**
-Duchowy następca Mandrake Linux 9.2 – prosty, lekki, przewidywalny pulpit
-na nowoczesnej bazie, spójny wizualnie od GRUB-a po pulpit, z maskotką Merlinem.
+**Devuan without systemd + Trinity Desktop (classic KDE 3.5) + AppMan.**
+A spiritual successor to Mandrake Linux 9.2: a simple, light and predictable
+desktop on a modern base, visually consistent from the boot loader to the
+desktop, with Merlin the wizard penguin as its mascot.
 
-| Warstwa | Co jest | Skąd oprawa |
+![classicOS desktop with the K Menu](docs/screenshot-desktop-kmenu.png)
+
+## Screenshots
+
+| Boot loader (GRUB) | Boot splash (Plymouth) |
+|---|---|
+| ![GRUB](docs/screenshot-grub.png) | ![Plymouth](docs/screenshot-plymouth.png) |
+| **Login (TDM)** | **Session splash (ksplash)** |
+| ![TDM](docs/screenshot-tdm-login.png) | ![ksplash](docs/screenshot-ksplash.png) |
+| **Live session (QEMU)** | **Terminal: apt + appman hint** |
+| ![Live session](docs/screenshot-live-qemu.png) | ![Konsole](docs/screenshot-konsole-hint.png) |
+| **Installer (Calamares)** | |
+| ![Calamares](docs/screenshot-calamares.png) | |
+
+*The screenshots come from test runs: a QEMU boot of the ISO (GRUB, Plymouth,
+live session) and the built system run under Xvfb (TDM, ksplash, desktop,
+Konsole, Calamares – the disk warnings there are only because the test had no
+disks). The desktop screenshot shows the earlier K Menu icon; the current one is the round
+"classic OS" button visible in the live session.*
+
+## At a glance
+
+| Layer | Component | classicOS look |
 |---|---|---|
-| Program rozruchowy | GRUB 2 (BIOS + UEFI) | motyw `classicos` (tapeta „corner”, złote zaznaczenie) |
-| Start systemu | Plymouth | motyw `classicos`: Merlin + szklany pasek postępu |
+| Boot loader | GRUB 2 (BIOS + UEFI) | `classicos` theme: wallpaper with Merlin, gold selection |
+| Boot | Plymouth | `classicos` theme: Merlin + glass progress bar |
 | Init | sysvinit (Devuan), elogind | – |
-| Logowanie | TDM | motyw `classicos`: panel z listą użytkowników jak w Mandrake |
-| Ekran powitalny | ksplash | motyw `classicOS` z migającymi ikonami |
-| Pulpit | Trinity R14.1 (KDE 3.5) | styl i dekoracje **Ia Ora** (z repozytorium TDE, autorstwa Mandrivy), schemat kolorów classicOS, szklany przycisk „classic OS” i menu K z bocznym paskiem |
-| Programy | `apt` (system) + `appman` (AppImage bez roota) | podpowiedź po otwarciu terminala |
-| Instalator | Calamares 3.3 | branding classicOS, pokaz slajdów PL/EN |
+| Login | TDM | `classicos` theme: user list panel, like Mandrake's KDM |
+| Session splash | ksplash | `classicOS` theme with flashing icons |
+| Desktop | Trinity R14.1 (KDE 3.5) | **Ia Ora** widget style and window decoration (from the TDE repository, originally by Mandriva), classicOS colour scheme, round "classic OS" K Menu button and K Menu side image |
+| Compositing | compton-tde | subtle shadows and menu fading, xrender backend (works on any GPU and in VMs) |
+| Software | `apt` (system) + `appman` (AppImages, no root) | hint shown when a terminal opens |
+| Installer | Calamares 3.3 | classicOS branding, slideshow in Polish/English |
 
-## Szybki start
+## Quick start
 
 ```bash
-# na Devuanie/Debianie/Ubuntu (root)
+# on Devuan / Debian / Ubuntu, as root
 apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
             grub-common mtools dosfstools curl xz-utils dpkg-dev
-sudo ./build.sh              # pełne budowanie → out/classicOS-1.0-amd64.iso
+sudo ./build.sh              # full build → out/classicOS-1.0-amd64.iso (~1.2 GB)
 ```
 
-Etapy można uruchamiać osobno: `bootstrap system packages configure pool squashfs iso`
-(np. po zmianie grafiki wystarczy `sudo ./build.sh packages configure squashfs iso`).
-Potrzeba ok. 15 GB miejsca; obraz ma ok. 2–2,5 GB.
+Stages can be run separately: `bootstrap system packages configure pool squashfs iso`
+(e.g. after changing artwork: `sudo ./build.sh packages configure squashfs iso`).
+You need about 15 GB of free space.
 
-Test w QEMU:
+Testing in QEMU:
 
 ```bash
-qemu-system-x86_64 -enable-kvm -m 4096 -cdrom out/classicOS-1.0-amd64.iso              # BIOS
-qemu-system-x86_64 -enable-kvm -m 4096 -bios /usr/share/ovmf/OVMF.fd -cdrom out/...iso  # UEFI
+qemu-system-x86_64 -enable-kvm -m 4096 -cdrom out/classicOS-1.0-amd64.iso                                 # BIOS
+qemu-system-x86_64 -enable-kvm -m 4096 -bios /usr/share/ovmf/OVMF.fd -cdrom out/classicOS-1.0-amd64.iso  # UEFI
 ```
 
-Sesja Live: użytkownik `live`, hasło `live`, automatyczne logowanie, ikona
-**Zainstaluj classicOS** na pulpicie.
+Live session: user `live`, password `live`, automatic login, **Install classicOS**
+icon on the desktop.
 
-## Struktura projektu
+The Devuan `merged` repository redirects Debian packages to random mirrors; when one
+is unreachable the build retries automatically (debootstrap with a package cache,
+apt with `Acquire::Retries` and repeated attempts).
+
+## Project layout
 
 ```
-build.sh                      budowanie ISO (debootstrap → chroot → squashfs → grub-mkrescue)
-config/build.conf             wersja, nazwa, mirrory, język, strefa czasowa, użytkownik Live
-config/packages/*.list        listy pakietów (sprawdzone z indeksami Devuan Excalibur i TDE R14.1.x)
-scripts/build-packages.sh     buduje pakiety .deb classicOS (bez roota)
-artwork/source/               oryginalna grafika (Merlin, logo, tapety)
-artwork/generate.py           generuje całą oprawę z artwork/source
-packages/                     pakiety classicOS (źródła drzew .deb)
-docs/                         zrzuty ekranu z testowego uruchomienia (TDM, ksplash, pulpit, Konsola, Calamares)
+build.sh                      ISO build (debootstrap → chroot → squashfs → grub-mkrescue)
+config/build.conf             version, name, mirrors, language, time zone, live user
+config/packages/*.list        package lists (checked against Devuan Excalibur and TDE R14.1.x indexes)
+scripts/build-packages.sh     builds the classicOS .deb packages (no root needed)
+artwork/source/               original artwork (Merlin, logo, wallpapers, K Menu button)
+artwork/generate.py           generates all theme assets from artwork/source
+packages/                     classicOS package source trees
+docs/                         screenshots
 ```
 
-### Pakiety classicOS
+### classicOS packages
 
-| Pakiet | Zawartość |
+| Package | Contents |
 |---|---|
-| `classicos-base-files` | `os-release`, `issue`, `lsb-release` (przez `dpkg-divert`, więc aktualizacje Devuana działają), podpowiedź terminala, źródło APT Trinity, nazwa i motyw GRUB |
-| `classicos-artwork` | motywy GRUB, Plymouth, TDM, ksplash, pasek boczny menu K, ikony, logo, tapety |
-| `classicos-desktop-settings` | domyślna konfiguracja TDE w `/etc/trinity/` (styl Ia Ora, kolory, tapeta, menu K, ksplash, bez kreatora KPersonalizer), motyw TDM, autostart PipeWire bez systemd, skróty na pulpicie przy pierwszym logowaniu, wygląd GTK |
-| `classicos-appman-support` | wszystkie zależności AppMan (podstawowe i opcjonalne) + polecenie `appman` |
-| `classicos-calamares-settings` | konfiguracja i branding Calamares, instalacja GRUB offline z `/pool` |
-| `classicos-live` | autologowanie i ikona instalatora w sesji Live (usuwany po instalacji) |
-| `classicos-desktop` | metapakiet spinający całość |
+| `classicos-base-files` | `os-release`, `issue`, `lsb-release` (taken over with `dpkg-divert`, so Devuan updates keep working), terminal hint, Trinity APT source, GRUB name and theme |
+| `classicos-artwork` | GRUB, Plymouth, TDM and ksplash themes, K Menu side image, icons, logos, wallpapers |
+| `classicos-desktop-settings` | TDE defaults in `/etc/trinity/` (Ia Ora, colours, wallpaper, K Menu, ksplash, no KPersonalizer wizard or release-notes pop-ups), TDM theme, compositor, notification sounds through PipeWire, PipeWire autostart without systemd, desktop shortcuts on first login, GTK look |
+| `classicos-appman-support` | all AppMan dependencies (core and optional) + the `appman` command |
+| `classicos-calamares-settings` | Calamares configuration and branding, offline GRUB installation from `/pool` |
+| `classicos-live` | live-session autologin and installer icon (removed after installation) |
+| `classicos-desktop` | metapackage tying everything together |
 
-Pakiety mają być docelowo publikowane we własnym repozytorium APT – wtedy
-zmiany wyglądu i ustawień trafiają do użytkowników zwykłym `apt upgrade`.
+The packages are meant to be published in a classicOS APT repository, so look and
+settings changes reach users through a normal `apt upgrade`.
 
-## Terminal: apt i appman
+## Terminal: apt and appman
 
-Po otwarciu Konsoli (i po zalogowaniu w konsoli tekstowej) użytkownik widzi:
+When a terminal opens (and on text-console login) the user sees:
 
 ```
   ★ classicOS 1.0 (Spirit)
-  │ Pakiety systemowe (jądro, biblioteki, pulpit):  apt
-  │     sudo apt update && sudo apt full-upgrade    aktualizacja systemu
-  │ Programy (AppImage, bez uprawnień roota):      appman
-  │     appman -q nazwa  szukaj      appman -i nazwa  zainstaluj
-  │     appman -u        aktualizuj  appman -R nazwa  usuń
-  └ Więcej: appman -h   Ukryj tę podpowiedź: classicos-hint --off
+  │ System packages (kernel, libraries, desktop):  apt
+  │     sudo apt update && sudo apt full-upgrade    update the system
+  │ Applications (AppImage, no root needed):      appman
+  │     appman -q name   search      appman -i name   install
+  │     appman -u        update      appman -R name   remove
+  └ More: appman -h   Hide this hint: classicos-hint --off
 ```
 
-Komunikat jest po polsku lub angielsku zależnie od `LANG`. Działa przez
-`/etc/bash.bashrc.d/` – oryginalny `bash.bashrc` Devuana jest przeniesiony
-(`dpkg-divert`) i nadal wczytywany.
+The message is in Polish or English depending on `LANG`. It is loaded from
+`/etc/bash.bashrc.d/`; Devuan's own `bash.bashrc` is diverted and still sourced.
 
-**AppMan** jest programem użytkownika, który sam się aktualizuje, więc system
-dostarcza tylko starter `/usr/bin/appman`. Przy pierwszym użyciu kopiuje on
-AppMan do `~/.local/bin` (z sieci, a bez sieci – z kopii dołączonej przy budowaniu
-w `/usr/share/classicos/appman/`) i ustawia katalog programów na `~/Applications`,
-więc AppMan nie pyta o nic przy starcie. Zależności z README AppMan
-(coreutils, curl, grep, sed, wget, 7z, ar, column, file, notify-send, tar, unzip,
-xz…) oraz FUSE dla AppImage (`libfuse2t64`, `fuse3`) i `zsync` są zależnościami
-pakietu `classicos-appman-support`.
+**AppMan** is a per-user program that updates itself, so the system ships only an
+`/usr/bin/appman` launcher. On first use it installs AppMan into `~/.local/bin`
+(from the network, or offline from the copy bundled at build time in
+`/usr/share/classicos/appman/`) and sets the application directory to
+`~/Applications`, so AppMan asks no questions on first start. All dependencies
+listed by AppMan (coreutils, curl, grep, sed, wget, 7z, ar, column, file,
+notify-send, tar, unzip, xz…) plus FUSE for AppImages (`libfuse2t64`, `fuse3`) and
+`zsync` are dependencies of `classicos-appman-support`.
 
-## Sprzęt
+## Hardware and multimedia
 
-- **WiFi i sieć:** NetworkManager + `network-manager-tde` (aplet TDE), firmware Intel/Realtek/Atheros/Broadcom/MediaTek, modemy.
-- **Bluetooth:** BlueZ + `tdebluez-trinity`, dźwięk BT przez PipeWire.
-- **Dźwięk:** PipeWire + WirePlumber + pipewire-pulse, uruchamiane w sesji przez autostart (Devuan nie ma jednostek użytkownika systemd).
-- **Drukowanie i skanowanie:** CUPS (drukarki bezsterownikowe IPP, ipp-usb), Gutenprint, HPLIP, brlaser, splix, foo2zjs, Epson; SANE + sane-airscan, Kooka.
-- **Zasilanie i dyski:** tdepowersave, UPower, udisks2, NTFS/exFAT/Btrfs, GParted.
+- **WiFi and networking:** NetworkManager + `network-manager-tde` tray applet, firmware for Intel/Realtek/Atheros/Broadcom/MediaTek, mobile broadband.
+- **Bluetooth:** BlueZ + `tdebluez-trinity`, Bluetooth audio through PipeWire.
+- **Sound:** PipeWire + WirePlumber + pipewire-pulse, started in the session by autostart (Devuan has no systemd user units). Classic KDE notification sounds play through `paplay`.
+- **Printing and scanning:** CUPS (driverless IPP, ipp-usb), Gutenprint, HPLIP, brlaser, splix, foo2zjs, Epson; SANE + sane-airscan, Kooka.
+- **Codecs:** FFmpeg (used by VLC and Firefox for H.264/AAC), xine with the FFmpeg plugin (Amarok), MP3, AAC, HEVC, DVD playback (no CSS), GStreamer good/ugly/libav.
+- **Archives:** Ark with 7-Zip (incl. RAR), unrar, unar, zip, ARJ, ACE, CAB, lzip, lz4, lzop, xz, zstd, bzip2.
+- **Power and disks:** tdepowersave, UPower, udisks2, NTFS/exFAT/Btrfs, GParted.
 
-## Instalator
+## Installer
 
-Calamares kopiuje system z `filesystem.squashfs`, a następnie:
-1. instaluje właściwy GRUB z katalogu `/pool` na nośniku – `grub-pc` (BIOS) albo
-   `grub-efi-amd64` + `shim-signed` (UEFI, z Secure Boot) – bez potrzeby internetu,
-2. usuwa pakiety Live (live-boot, live-config, Calamares) razem z zależnościami Qt6/KF6,
-3. ustawia motyw Plymouth, przebudowuje initramfs i GRUB,
-4. zapamiętuje dysk rozruchowy dla przyszłych aktualizacji `grub-pc`.
+Calamares copies the system from `filesystem.squashfs` and then:
+1. installs the right GRUB from the `/pool` directory on the medium – `grub-pc` (BIOS) or
+   `grub-efi-amd64` + `shim-signed` (UEFI, Secure Boot) – without needing internet,
+2. removes the live packages (live-boot, live-config, Calamares) together with their Qt6/KF6 dependencies,
+3. sets the Plymouth theme and rebuilds the initramfs and GRUB configuration,
+4. records the boot disk for future `grub-pc` upgrades.
 
-## Dostosowanie
+**Encryption and LVM:** automatic partitioning offers "Encrypt system" (LUKS1, so
+GRUB can unlock an encrypted `/boot`; a key file in the initramfs means the
+password is typed only once). Manual partitioning allows LUKS on any partition and
+creating LVM volume groups. With an encrypted `/boot`, GRUB asks for the password
+on its text screen; with an unencrypted `/boot` the password dialog appears in
+the Plymouth theme.
 
-- **Nazwa, wersja, adresy, język, strefa:** `config/build.conf`
-  (zmień `CLASSICOS_HOME_URL`, `CLASSICOS_BUG_URL`, `CLASSICOS_MAINTAINER` – teraz są tam wartości zastępcze).
-- **Grafika:** podmień pliki w `artwork/source/` i uruchom `python3 artwork/generate.py`.
-- **Pakiety:** `config/packages/*.list` (jeden pakiet w wierszu, `#` = komentarz).
-- **Wygląd pulpitu:** `packages/classicos-desktop-settings/etc/trinity/` (to globalny katalog konfiguracji TDE w Devuanie; ustawienia użytkownika w `~/.trinity` mają pierwszeństwo).
-- **Inny styl zamiast Ia Ora:** zmień `widgetStyle` w `tdeglobals` i `PluginLib` w `twinrc` (np. `plastik` / `twin3_plastik`).
+## Customisation
 
-## Znane ograniczenia
+- **Name, version, URLs, language, time zone:** `config/build.conf`
+  (set `CLASSICOS_HOME_URL`, `CLASSICOS_BUG_URL`, `CLASSICOS_MAINTAINER` – they currently hold placeholders).
+- **Artwork:** replace files in `artwork/source/` and run `python3 artwork/generate.py`.
+- **Packages:** `config/packages/*.list` (one package per line, `#` starts a comment).
+- **Desktop defaults:** `packages/classicos-desktop-settings/etc/trinity/` (TDE's global config directory on Devuan; user settings in `~/.trinity` take precedence).
+- **Another style instead of Ia Ora:** change `widgetStyle` in `tdeglobals` and `PluginLib` in `twinrc` (e.g. `plastik` / `twin3_plastik`).
 
-- Sam nośnik Live uruchamia się przy wyłączonym Secure Boot (obraz `grub-mkrescue` nie jest podpisany); zainstalowany system dostaje podpisane `shim` i GRUB Debiana.
-- Trinity R14.1 to X11 (bez Wayland) – zgodnie z ideą projektu.
-- Na nośniku nie ma pakietu biurowego, żeby system był lekki – LibreOffice instaluje się jednym poleceniem `appman -i libreoffice`.
+## Status and known limitations
+
+- Tested: a full ISO build, BIOS and UEFI boot in QEMU to the GRUB menu and the
+  Plymouth splash, and a BIOS boot all the way to the auto-logged-in live desktop.
+  The TDM theme, ksplash, Konsole hint, AppMan launcher and the Calamares welcome
+  screen were also checked on the built system. The latest additions (compositor,
+  notification sounds, codecs, archivers, wider GRUB menu, hidden TDE first-login
+  pop-ups) still need a test on a freshly built ISO.
+- The live medium itself boots with Secure Boot disabled (the `grub-mkrescue` image is not signed); the installed system gets Debian's signed `shim` and GRUB.
+- Trinity R14.1 is X11 only (no Wayland) – by design.
+- No office suite on the medium, to keep the system light – LibreOffice is one command away: `appman -i libreoffice`.
+- Ia Ora comes from the official Trinity repository (`tde-style-ia-ora-trinity`, GPL); no Mandriva artwork is included.
+
+## Credits
+
+- Merlin, the classicOS logo and wallpapers: classicOS project artwork.
+- Splash-bar icons: Crystal SVG from Trinity (`tdebase-data-trinity`, LGPL).
+- AppMan / AM by ivan-hc (GPL-3.0), bundled for offline first use.
