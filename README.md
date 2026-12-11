@@ -5,6 +5,14 @@ A spiritual successor to Mandrake Linux 9.2: a simple, light and predictable
 desktop on a modern base, visually consistent from the boot loader to the
 desktop, with Merlin the wizard penguin as its mascot.
 
+> [!WARNING]
+> **classicOS is in early development and is not stable yet.** Expect bugs, missing
+> pieces and breaking changes. Do not install it on a machine with data you cannot
+> afford to lose – try it in a virtual machine or from the live USB first.
+>
+> **The version number is provisional.** "1.0 Spirit" is a working label; the
+> version and the release name may still change before the first stable release.
+
 ![classicOS desktop with the K Menu](docs/screenshot-desktop-kmenu.png)
 
 ## Screenshots
