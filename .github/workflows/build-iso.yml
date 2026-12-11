@@ -1,0 +1,76 @@
+# classicOS – build the live/installer ISO on GitHub Actions.
+#
+# Runs:
+#   * manually: Actions → "Build classicOS ISO" → Run workflow
+#   * on a version tag (e.g. v1.0.0): the ISO is also attached to a GitHub Release
+#
+# The ISO (~1.2 GB) is uploaded as a workflow artifact (kept 14 days).
+
+name: Build classicOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write   # needed to create a release on tags
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          # the build needs ~15 GB; the runner's root disk is small
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h / /mnt
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
+            grub-common mtools dosfstools curl xz-utils dpkg-dev
+
+      - name: Build ISO
+        run: |
+          # build in the large temporary disk (/mnt)
+          sudo mkdir -p /mnt/classicos-work
+          sudo WORKDIR=/mnt/classicos-work ./build.sh
+
+      - name: Show result
+        run: |
+          ls -lh out/
+          cat out/*.sha256
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: classicOS-iso
+          path: |
+            out/*.iso
+            out/*.sha256
+          compression-level: 0
+          retention-days: 14
+
+      - name: Attach ISO to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/*.iso
+            out/*.sha256
+          generate_release_notes: true

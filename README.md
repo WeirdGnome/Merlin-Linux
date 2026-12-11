@@ -52,6 +52,17 @@ Stages can be run separately: `bootstrap system packages configure pool squashfs
 (e.g. after changing artwork: `sudo ./build.sh packages configure squashfs iso`).
 You need about 15 GB of free space.
 
+### Building on GitHub (Actions)
+
+The repository contains `.github/workflows/build-iso.yml`:
+
+- **Manual build:** *Actions → Build classicOS ISO → Run workflow*. The ISO and its
+  SHA-256 checksum appear as the `classicOS-iso` artifact of the run (kept 14 days).
+- **Release:** push a version tag (`git tag v1.0.0 && git push origin v1.0.0`) – the
+  ISO is built and attached to a GitHub Release.
+
+A build takes roughly 30–60 minutes on a GitHub-hosted runner.
+
 Testing in QEMU:
 
 ```bash
