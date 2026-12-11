@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: @MAINTAINER@
 Section: x11
 Priority: optional
-Depends: merlin-artwork (>= @VERSION@), pulseaudio-utils, tdebase-trinity, tdm-trinity, tde-style-ia-ora-trinity, greybird-gtk-theme, gtk2-engines-murrine, qt5-gtk-platformtheme, qt6-gtk-platformtheme, adwaita-icon-theme, pipewire, pipewire-pulse, wireplumber
+Depends: merlin-artwork (>= @VERSION@), pulseaudio-utils, tdebase-trinity, tdm-trinity, tde-style-ia-ora-trinity, greybird-gtk-theme, gtk2-engines-murrine, xsettingsd, python3, adwaita-icon-theme, pipewire, pipewire-pulse, wireplumber
 Conflicts: desktop-base-trinity
 Replaces: desktop-base-trinity
 Provides: desktop-base-trinity

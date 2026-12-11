@@ -1,0 +1,876 @@
+#!/usr/bin/python3
+# merlin-toolkit-theme – makes GTK 2/3/4, libadwaita and Qt 5/6 programs follow the
+# look chosen in the Trinity Control Center (colours, font, icons, mouse cursor).
+#
+#   merlin-toolkit-theme apply   generate the look once
+#   merlin-toolkit-theme watch   apply, run xsettingsd and re-apply whenever the TDE
+#                                settings change (started with the TDE session)
+#
+# How: the TDE colour scheme is mapped onto Greybird (Greybird-dark for dark schemes).
+# Every colour in the theme's CSS, gtkrc, SVG and PNG files is moved to the matching TDE
+# colour (backgrounds to the window colour, text to the text colour, blue accents to the
+# selection colour) and the result is written to ~/.local/share/themes/Merlin-TDE-a or -b
+# (the two names alternate, so running programs notice the change). GNOME programs built
+# on libadwaita ignore themes; they get the TDE colours through ~/.config/gtk-4.0/gtk.css.
+# Qt 5/6 programs (and KDE Frameworks programs) read ~/.config/kdeglobals, which is written
+# in the KDE 5 format (QT_QPA_PLATFORMTHEME=kde, KDE_SESSION_VERSION=5 come from
+# /etc/profile.d/merlin-toolkits.sh).
+#
+# Copyright (C) 2026 Mateusz Zimniak – GPL-3.0-or-later
+
+import colorsys, ctypes, ctypes.util, hashlib, os, re, shutil, signal, struct, subprocess
+import sys, time, zlib
+
+VERSION = "1"
+HOME = os.path.expanduser("~")
+TDEHOME = os.environ.get("TDEHOME") or os.path.join(HOME, ".trinity")
+XDG_CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+XDG_DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
+STATE_DIR = os.path.join(XDG_CONFIG, "merlin")
+STATE = os.path.join(STATE_DIR, "toolkit-theme")
+XSETTINGS_CONF = os.path.join(STATE_DIR, "xsettingsd.conf")
+THEMES = os.path.join(XDG_DATA, "themes")
+ICONS = os.path.join(XDG_DATA, "icons")
+SLOTS = ("Merlin-TDE-a", "Merlin-TDE-b")
+BEGIN = "/* merlin-toolkit-theme: begin – generated from the TDE colours, do not edit */"
+END = "/* merlin-toolkit-theme: end */"
+BEGIN2 = "# merlin-toolkit-theme: begin – generated from the TDE settings, do not edit"
+END2 = "# merlin-toolkit-theme: end"
+
+
+def log(*a):
+    if os.environ.get("MERLIN_THEME_DEBUG"):
+        print("merlin-toolkit-theme:", *a, file=sys.stderr)
+
+
+# --- TDE settings ----------------------------------------------------------------------
+
+def tde_config(name):
+    """Reads a TDE config file the way TDE does: system files first, the user's last."""
+    files = ["/opt/trinity/share/config/" + name, "/etc/trinity/" + name,
+             os.path.join(TDEHOME, "share", "config", name)]
+    cfg = {}
+    for path in files:
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        group = ""
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line[0] in "#;":
+                continue
+            if line.startswith("["):
+                group = line[1:line.find("]")] if "]" in line else line[1:]
+                continue
+            if "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            m = re.match(r"^(.*?)(\[[^\]]*\])*$", key)
+            if "[" in key and not key.endswith("[$e]") and not key.endswith("[$i]"):
+                continue        # translated values (key[pl]=…)
+            key = m.group(1) if m else key
+            cfg[(group, key)] = val.strip()
+    return cfg
+
+
+def parse_color(text, default):
+    if not text:
+        return default
+    text = text.strip()
+    if text.startswith("#") and len(text) == 7:
+        return tuple(int(text[i:i + 2], 16) for i in (1, 3, 5))
+    parts = text.split(",")
+    if len(parts) >= 3:
+        try:
+            return tuple(max(0, min(255, int(p))) for p in parts[:3])
+        except ValueError:
+            pass
+    return default
+
+
+def parse_font(text, default="DejaVu Sans 10"):
+    if not text:
+        return default
+    f = text.split(",")
+    family = f[0].strip() or "DejaVu Sans"
+    try:
+        size = float(f[1]) if len(f) > 1 and float(f[1]) > 0 else 10
+    except ValueError:
+        size = 10
+    style = []
+    try:
+        if len(f) > 4 and int(f[4]) >= 63:
+            style.append("Bold")
+        if len(f) > 5 and f[5].strip() == "1":
+            style.append("Italic")
+    except ValueError:
+        pass
+    size = ("%g" % size)
+    return " ".join([family] + style + [size])
+
+
+def read_tde():
+    g = tde_config("tdeglobals")
+    c = lambda key, d: parse_color(g.get(("General", key)), d)
+    w = lambda key, d: parse_color(g.get(("WM", key)), d)
+    s = {
+        "bg": c("background", (239, 239, 239)),
+        "fg": c("foreground", (0, 0, 0)),
+        "base": c("windowBackground", (255, 255, 255)),
+        "text": c("windowForeground", (0, 0, 0)),
+        "button": c("buttonBackground", (221, 223, 228)),
+        "button_fg": c("buttonForeground", (0, 0, 0)),
+        "sel": c("selectBackground", (103, 141, 178)),
+        "sel_fg": c("selectForeground", (255, 255, 255)),
+        "link": c("linkColor", (0, 0, 238)),
+        "visited": c("visitedLinkColor", (82, 0, 130)),
+        "title": w("activeBackground", (65, 142, 220)),
+        "title_fg": w("activeForeground", (255, 255, 255)),
+    }
+    s["font"] = parse_font(g.get(("General", "font")))
+    s["fixed"] = parse_font(g.get(("General", "fixed")), "DejaVu Sans Mono 10")
+    s["icons"] = g.get(("Icons", "Theme"), "crystalsvg") or "crystalsvg"
+    m = tde_config("kcminputrc")
+    s["cursor"] = m.get(("Mouse", "cursorTheme"), "")
+    try:
+        s["cursor_size"] = int(m.get(("Mouse", "cursorSize"), "0") or 0)
+    except ValueError:
+        s["cursor_size"] = 0
+    s["antialias"] = g.get(("General", "XftAntialias"), "true") != "false"
+    hint = g.get(("General", "XftHintStyle"), "hintslight")
+    s["hintstyle"] = hint if hint in ("hintnone", "hintslight", "hintmedium", "hintfull") else "hintslight"
+    s["rgba"] = (g.get(("General", "XftSubPixel")) or "rgb")
+    if s["rgba"] not in ("rgb", "bgr", "vrgb", "vbgr", "none"):
+        s["rgba"] = "rgb"
+    s["dark"] = lum(s["bg"]) < 0.45
+    return s
+
+
+# --- colours --------------------------------------------------------------------------
+
+def lum(rgb):
+    return colorsys.rgb_to_hls(*(v / 255.0 for v in rgb))[1]
+
+
+def hexc(rgb):
+    return "#%02x%02x%02x" % tuple(int(round(max(0, min(255, v)))) for v in rgb[:3])
+
+
+def mix(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+
+def shade(rgb, k):
+    h, l, s = colorsys.rgb_to_hls(*(v / 255.0 for v in rgb))
+    l = max(0.0, min(1.0, l * k if k < 1 else l + (1 - l) * (k - 1)))
+    return tuple(v * 255 for v in colorsys.hls_to_rgb(h, l, s))
+
+
+def readable(bg):
+    return (0, 0, 0) if lum(bg) > 0.55 else (255, 255, 255)
+
+
+class Recolor:
+    """Moves the colours of the source theme onto the TDE colours."""
+
+    def __init__(self, src, dst):
+        # grey ramp: lightness of the source → colour of the destination
+        pts = [(0.0, (0, 0, 0)), (1.0, (255, 255, 255))]
+        for key in ("text", "fg", "bg", "base"):
+            if key in src:
+                pts.append((lum(src[key]), dst[key]))
+        pts.sort(key=lambda p: p[0])
+        # drop points that sit on top of each other
+        self.ramp = []
+        for p in pts:
+            if self.ramp and abs(self.ramp[-1][0] - p[0]) < 0.004:
+                self.ramp[-1] = p
+            else:
+                self.ramp.append(p)
+        self.src_sel = colorsys.rgb_to_hls(*(v / 255.0 for v in src["sel"]))
+        self.dst_sel = colorsys.rgb_to_hls(*(v / 255.0 for v in dst["sel"]))
+        self.exact = {}
+        for key in ("link",):
+            if key in src and key in dst:
+                self.exact[tuple(src[key])] = tuple(dst[key])
+        self.cache = {}
+
+    def grey(self, l):
+        r = self.ramp
+        for i in range(1, len(r)):
+            if l <= r[i][0] or i == len(r) - 1:
+                a, b = r[i - 1], r[i]
+                t = 0 if b[0] == a[0] else (l - a[0]) / (b[0] - a[0])
+                return mix(a[1], b[1], max(0.0, min(1.0, t)))
+        return r[-1][1]
+
+    def __call__(self, rgb):
+        rgb = tuple(rgb)
+        hit = self.cache.get(rgb)
+        if hit is not None:
+            return hit
+        if rgb in self.exact:
+            out = self.exact[rgb]
+        else:
+            h, l, s = colorsys.rgb_to_hls(*(v / 255.0 for v in rgb))
+            spread = max(rgb) - min(rgb)
+            dh = abs(h - self.src_sel[0])
+            dh = min(dh, 1 - dh)
+            if spread <= 24 or s < 0.12:
+                out = self.grey(l)
+            elif dh < 0.1 and s > 0.2:
+                # accent: take the hue and saturation of the TDE selection colour
+                sh, sl, ss = self.src_sel
+                th, tl, ts = self.dst_sel
+                nl = max(0.0, min(1.0, l + (tl - sl)))
+                ns = max(0.0, min(1.0, s * (ts / ss if ss else 1)))
+                out = tuple(v * 255 for v in colorsys.hls_to_rgb(th, nl, ns))
+            else:
+                out = rgb      # warnings, errors, success colours stay as they are
+        out = tuple(int(round(max(0, min(255, v)))) for v in out)
+        self.cache[rgb] = out
+        return out
+
+
+HEX = re.compile(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
+RGB = re.compile(r"\brgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*[0-9.]+\s*)?\)")
+
+
+def recolor_text(text, rc):
+    def hx(m):
+        v = m.group(1)
+        if len(v) == 3:
+            rgb = tuple(int(c * 2, 16) for c in v)
+        else:
+            rgb = tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+        out = hexc(rc(rgb))
+        if len(v) == 8:
+            out += v[6:]
+        return out
+
+    def rg(m):
+        rgb = tuple(min(255, int(m.group(i))) for i in (1, 2, 3))
+        if rgb in ((0, 0, 0), (255, 255, 255)) and m.group(4):
+            return m.group(0)       # shadows and highlights stay black / white
+        out = rc(rgb)
+        if m.group(4):
+            return "rgba(%d, %d, %d%s)" % (out[0], out[1], out[2], m.group(4))
+        return "rgb(%d, %d, %d)" % out
+
+    return RGB.sub(rg, HEX.sub(hx, text))
+
+
+# --- PNG recolouring (no external libraries) -------------------------------------------
+
+def _paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    return b if pb <= pc else c
+
+
+def recolor_png(data, rc):
+    """Returns the recoloured PNG, or None when the format is not handled."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    pos, chunks = 8, []
+    while pos < len(data):
+        n, = struct.unpack(">I", data[pos:pos + 4])
+        typ = data[pos + 4:pos + 8]
+        chunks.append((typ, data[pos + 8:pos + 8 + n]))
+        pos += 12 + n
+    ihdr = dict(chunks).get(b"IHDR")
+    if not ihdr:
+        return None
+    w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", ihdr)
+    out = []
+    if ctype == 3:          # palette: change the palette only
+        for typ, body in chunks:
+            if typ == b"PLTE":
+                pal = bytearray()
+                for i in range(0, len(body) - 2, 3):
+                    pal += bytes(rc(tuple(body[i:i + 3])))
+                body = bytes(pal)
+            out.append((typ, body))
+    else:
+        if depth != 8 or interlace or ctype not in (2, 6):
+            return None
+        bpp = 3 if ctype == 2 else 4
+        raw = zlib.decompress(b"".join(b for t, b in chunks if t == b"IDAT"))
+        stride = w * bpp
+        img = bytearray(h * stride)
+        prev = bytearray(stride)
+        p = 0
+        for y in range(h):
+            f = raw[p]
+            line = bytearray(raw[p + 1:p + 1 + stride])
+            p += 1 + stride
+            if f == 1:
+                for i in range(bpp, stride):
+                    line[i] = (line[i] + line[i - bpp]) & 255
+            elif f == 2:
+                for i in range(stride):
+                    line[i] = (line[i] + prev[i]) & 255
+            elif f == 3:
+                for i in range(stride):
+                    left = line[i - bpp] if i >= bpp else 0
+                    line[i] = (line[i] + ((left + prev[i]) >> 1)) & 255
+            elif f == 4:
+                for i in range(stride):
+                    left = line[i - bpp] if i >= bpp else 0
+                    ul = prev[i - bpp] if i >= bpp else 0
+                    line[i] = (line[i] + _paeth(left, prev[i], ul)) & 255
+            img[y * stride:(y + 1) * stride] = line
+            prev = line
+        for i in range(0, len(img), bpp):
+            if bpp == 4 and img[i + 3] == 0:
+                continue
+            img[i:i + 3] = bytes(rc((img[i], img[i + 1], img[i + 2])))
+        body = bytearray()
+        for y in range(h):
+            body += b"\x00" + img[y * stride:(y + 1) * stride]
+        done = False
+        for typ, b in chunks:
+            if typ == b"IDAT":
+                if not done:
+                    out.append((b"IDAT", zlib.compress(bytes(body), 6)))
+                    done = True
+                continue
+            out.append((typ, b))
+    res = bytearray(b"\x89PNG\r\n\x1a\n")
+    for typ, body in out:
+        res += struct.pack(">I", len(body)) + typ + body
+        res += struct.pack(">I", zlib.crc32(typ + body) & 0xffffffff)
+    return bytes(res)
+
+
+# --- theme generation -----------------------------------------------------------------
+
+def define_colors(css):
+    d = {}
+    for name, val in re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6})\s*;", css):
+        d.setdefault(name, parse_color(val, None))
+    return d
+
+
+def css_anchors(css):
+    d = define_colors(css)
+    keys = {"fg": "theme_fg_color", "text": "theme_text_color", "bg": "theme_bg_color",
+            "base": "theme_base_color", "sel": "theme_selected_bg_color",
+            "sel_fg": "theme_selected_fg_color"}
+    a = {k: d[v] for k, v in keys.items() if d.get(v)}
+    return a if {"fg", "bg", "base", "sel"} <= set(a) else None
+
+
+def gtkrc_anchors(text):
+    scheme = {}
+    for line in re.findall(r'gtk-color-scheme\s*=\s*"([^"]*)"', text):
+        for item in line.split("\\n"):
+            if ":" in item:
+                k, v = item.split(":", 1)
+                col = parse_color(v.strip(), None)
+                if col:
+                    scheme.setdefault(k.strip(), col)
+    keys = {"fg": "fg_color", "text": "text_color", "bg": "bg_color", "base": "base_color",
+            "sel": "selected_bg_color", "sel_fg": "selected_fg_color", "link": "link_color"}
+    a = {k: scheme[v] for k, v in keys.items() if v in scheme}
+    return a if {"fg", "bg", "base", "sel"} <= set(a) else None
+
+
+def copy_tree(src, dst, rc, main_css=None):
+    """Copies a toolkit folder, recolouring text and images on the way."""
+    for root, dirs, files in os.walk(src):
+        rel = os.path.relpath(root, src)
+        target = os.path.join(dst, rel) if rel != "." else dst
+        os.makedirs(target, exist_ok=True)
+        for f in files:
+            sp, tp = os.path.join(root, f), os.path.join(target, f)
+            if main_css and rel == "." and f == "gtk.css":
+                sp = main_css
+            if rel == "." and f == "gtk-dark.css":
+                continue
+            low = f.lower()
+            if "symbolic" in low:
+                # symbolic icons carry colour codes that GTK replaces itself
+                try:
+                    shutil.copyfile(sp, tp)
+                except OSError:
+                    pass
+                continue
+            try:
+                if low.endswith((".css", ".rc", ".svg")) or low.startswith("gtkrc"):
+                    text = open(sp, encoding="utf-8", errors="surrogateescape").read()
+                    open(tp, "w", encoding="utf-8", errors="surrogateescape").write(recolor_text(text, rc))
+                elif low.endswith(".png"):
+                    data = open(sp, "rb").read()
+                    new = recolor_png(data, rc)
+                    open(tp, "wb").write(new if new else data)
+                else:
+                    shutil.copyfile(sp, tp)
+            except (OSError, zlib.error, struct.error, ValueError) as e:
+                log("copy", sp, e)
+                try:
+                    shutil.copyfile(sp, tp)
+                except OSError:
+                    pass
+
+
+def build_theme(s, slot):
+    base = "/usr/share/themes/Greybird-dark" if s["dark"] else "/usr/share/themes/Greybird"
+    if not os.path.isdir(base):
+        base = "/usr/share/themes/Greybird"
+    light = "/usr/share/themes/Greybird"
+    out = os.path.join(THEMES, slot)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    dst = {k: s[k] for k in ("fg", "text", "bg", "base", "sel", "sel_fg", "link")}
+
+    for tk in ("gtk-3.0", "gtk-4.0"):
+        src_dir = os.path.join(base, tk) if os.path.isdir(os.path.join(base, tk)) else os.path.join(light, tk)
+        if not os.path.isdir(src_dir):
+            continue
+        main = os.path.join(src_dir, "gtk.css")
+        dark_css = os.path.join(light, tk, "gtk-dark.css")
+        if s["dark"] and not os.path.exists(os.path.join(base, tk, "gtk.css")) and os.path.exists(dark_css):
+            main = dark_css
+        try:
+            css = open(main, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        anchors = css_anchors(css)
+        if not anchors:
+            log("no anchors in", main)
+            continue
+        rc = Recolor(anchors, dst)
+        copy_tree(src_dir, os.path.join(out, tk), rc, main_css=main)
+        # exact TDE colours for programs that use the named colours
+        with open(os.path.join(out, tk, "gtk.css"), "a", encoding="utf-8") as f:
+            f.write("\n/* TDE colours */\n")
+            for name, col in (("theme_fg_color", s["fg"]), ("theme_text_color", s["text"]),
+                              ("theme_bg_color", s["bg"]), ("theme_base_color", s["base"]),
+                              ("theme_selected_bg_color", s["sel"]),
+                              ("theme_selected_fg_color", s["sel_fg"]),
+                              ("link_color", s["link"])):
+                f.write("@define-color %s %s;\n" % (name, hexc(col)))
+            f.write("@define-color theme_unfocused_selected_bg_color %s;\n" % hexc(s["sel"]))
+            f.write("@define-color theme_unfocused_selected_fg_color %s;\n" % hexc(s["sel_fg"]))
+            f.write("*:link, link { color: %s; }\n" % hexc(s["link"]))
+            f.write("*:visited, link:visited { color: %s; }\n" % hexc(s["visited"]))
+
+    g2 = os.path.join(base, "gtk-2.0")
+    if not os.path.isdir(g2):
+        g2 = os.path.join(light, "gtk-2.0")
+    try:
+        anchors = gtkrc_anchors(open(os.path.join(g2, "gtkrc"), encoding="utf-8", errors="replace").read())
+    except OSError:
+        anchors = None
+    if anchors:
+        copy_tree(g2, os.path.join(out, "gtk-2.0"), Recolor(anchors, dst))
+
+    with open(os.path.join(out, "index.theme"), "w", encoding="utf-8") as f:
+        f.write("[Desktop Entry]\nType=X-GNOME-Metatheme\nName=Merlin (TDE colours)\n"
+                "Comment=Generated by merlin-toolkit-theme from the Trinity colour scheme\n"
+                "Encoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\nIconTheme=%s\n"
+                % (slot, icon_theme_name(s)))
+
+
+def icon_theme_name(s):
+    return "Merlin-" + re.sub(r"[^A-Za-z0-9_.-]", "_", s["icons"])
+
+
+def build_icons(s):
+    """An icon theme that shows the TDE icons and falls back to Adwaita."""
+    name = icon_theme_name(s)
+    tde = s["icons"]
+    found = None
+    for d in (os.path.join(TDEHOME, "share", "icons", tde), os.path.join(HOME, ".icons", tde),
+              os.path.join(ICONS, tde), "/usr/share/icons/" + tde, "/opt/trinity/share/icons/" + tde):
+        if os.path.isdir(d):
+            found = d
+            break
+    os.makedirs(ICONS, exist_ok=True)
+    # GTK and Qt only look in the XDG folders: make the TDE theme visible there
+    if found and not found.startswith(("/usr/share/icons/", ICONS + "/", os.path.join(HOME, ".icons"))):
+        link = os.path.join(ICONS, tde)
+        if not os.path.exists(link):
+            try:
+                os.symlink(found, link)
+            except OSError:
+                pass
+    inherits = [t for t in (tde if found else None, "Adwaita", "hicolor") if t]
+    d = os.path.join(ICONS, name)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.theme"), "w", encoding="utf-8") as f:
+        f.write("[Icon Theme]\nName=%s\nComment=TDE icons (%s) for GTK and Qt programs\n"
+                "Inherits=%s\nDirectories=\nHidden=true\n" % (name, tde, ",".join(inherits)))
+    # remove the icon themes made for earlier TDE choices
+    try:
+        for e in os.listdir(ICONS):
+            if e.startswith("Merlin-") and e != name and \
+                    os.path.exists(os.path.join(ICONS, e, "index.theme")) and \
+                    "TDE icons" in open(os.path.join(ICONS, e, "index.theme")).read():
+                shutil.rmtree(os.path.join(ICONS, e), ignore_errors=True)
+    except OSError:
+        pass
+    return name
+
+
+# --- settings files -------------------------------------------------------------------
+
+def replace_block(path, begin, end, block):
+    try:
+        old = open(path, encoding="utf-8").read()
+    except OSError:
+        old = ""
+    if begin in old and end in old:
+        a = old.index(begin)
+        b = old.index(end, a) + len(end)
+        new = old[:a] + block + old[b:]
+    else:
+        new = block + ("\n" + old if old.strip() else "\n")
+    if new != old:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(new)
+        os.replace(tmp, path)
+
+
+def set_ini(path, values):
+    """Updates keys in the [Settings] group of a GTK settings.ini, keeping the rest."""
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        lines = []
+    if not any(l.strip() == "[Settings]" for l in lines):
+        lines = ["[Settings]"] + lines
+    seen, out, group = set(), [], ""
+    for l in lines:
+        st = l.strip()
+        if st.startswith("["):
+            if group == "Settings":
+                out += ["%s=%s" % (k, v) for k, v in values.items() if k not in seen]
+                seen.update(values)
+            group = st[1:-1]
+        elif group == "Settings" and "=" in st:
+            k = st.split("=", 1)[0].strip()
+            if k in values:
+                if k not in seen:
+                    out.append("%s=%s" % (k, values[k]))
+                    seen.add(k)
+                continue
+        out.append(l)
+    if group == "Settings":
+        out += ["%s=%s" % (k, v) for k, v in values.items() if k not in seen]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    os.replace(path + ".tmp", path)
+
+
+def libadwaita_css(s):
+    bg, fg, base, text = s["bg"], s["fg"], s["base"], s["text"]
+    sel, sel_fg = s["sel"], s["sel_fg"]
+    dark = s["dark"]
+    head = shade(bg, 0.94 if not dark else 1.12)
+    side = shade(bg, 0.97 if not dark else 1.06)
+    accent = shade(sel, 0.9) if not dark else shade(sel, 1.25)
+    c = [("accent_bg_color", sel), ("accent_fg_color", sel_fg), ("accent_color", accent),
+         ("window_bg_color", bg), ("window_fg_color", fg),
+         ("view_bg_color", base), ("view_fg_color", text),
+         ("headerbar_bg_color", head), ("headerbar_fg_color", fg),
+         ("headerbar_backdrop_color", bg), ("headerbar_border_color", fg),
+         ("sidebar_bg_color", side), ("sidebar_fg_color", fg), ("sidebar_backdrop_color", bg),
+         ("secondary_sidebar_bg_color", side), ("secondary_sidebar_fg_color", fg),
+         ("card_bg_color", base), ("card_fg_color", text),
+         ("dialog_bg_color", bg), ("dialog_fg_color", fg),
+         ("popover_bg_color", base), ("popover_fg_color", text),
+         ("thumbnail_bg_color", base), ("thumbnail_fg_color", text)]
+    lines = [BEGIN]
+    lines += ["@define-color %s %s;" % (k, hexc(v)) for k, v in c]
+    # libadwaita 1.6+: CSS variables
+    lines.append(":root {")
+    lines += ["  --%s: %s;" % (k.replace("_", "-"), hexc(v)) for k, v in c]
+    lines.append("}")
+    lines.append(END)
+    return "\n".join(lines)
+
+
+def tde_font(name):
+    """'DejaVu Sans Bold 10' → the QFont string Qt and KDE use."""
+    parts = name.split()
+    size = parts[-1] if parts else "10"
+    bold = "Bold" in parts[:-1]
+    italic = "Italic" in parts[:-1]
+    family = " ".join(p for p in parts[:-1] if p not in ("Bold", "Italic")) or "DejaVu Sans"
+    return "%s,%s,-1,5,%d,%d,0,0,0,0" % (family, size, 75 if bold else 50, 1 if italic else 0)
+
+
+def write_ini_groups(path, groups):
+    """Replaces whole groups of an INI file, keeping the other groups."""
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        lines = []
+    out, skip = [], False
+    for l in lines:
+        st = l.strip()
+        if st.startswith("[") and st.endswith("]"):
+            skip = st[1:-1] in groups
+        if not skip:
+            out.append(l)
+    while out and not out[-1].strip():
+        out.pop()
+    for g, vals in groups.items():
+        if out:
+            out.append("")
+        out.append("[%s]" % g)
+        out += ["%s=%s" % kv for kv in vals]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    os.replace(path + ".tmp", path)
+
+
+def write_kdeglobals(s, icons):
+    """Colours, fonts and icons for Qt 5/6 and KDE Frameworks programs (KDE 5 format)."""
+    rgb = lambda c: "%d,%d,%d" % tuple(int(round(v)) for v in c[:3])
+    bg, fg, base, text = s["bg"], s["fg"], s["base"], s["text"]
+    inactive = lambda f, b: mix(f, b, 0.45)
+    alt = mix(base, s["sel"], 0.06)
+
+    def group(back, fore, backalt=None):
+        return [("BackgroundNormal", rgb(back)), ("BackgroundAlternate", rgb(backalt or back)),
+                ("ForegroundNormal", rgb(fore)), ("ForegroundInactive", rgb(inactive(fore, back))),
+                ("ForegroundActive", rgb(s["sel"])), ("ForegroundLink", rgb(s["link"])),
+                ("ForegroundVisited", rgb(s["visited"])), ("ForegroundNegative", "191,3,3"),
+                ("ForegroundNeutral", "176,128,0"), ("ForegroundPositive", "0,110,40"),
+                ("DecorationFocus", rgb(s["sel"])), ("DecorationHover", rgb(mix(s["sel"], base, 0.3)))]
+    groups = {
+        "Colors:Window": group(bg, fg),
+        "Colors:View": group(base, text, alt),
+        "Colors:Button": group(s["button"], s["button_fg"]),
+        "Colors:Selection": group(s["sel"], s["sel_fg"]),
+        "Colors:Tooltip": group(shade(bg, 1.05), fg),
+        "Colors:Complementary": group(s["title"], s["title_fg"]),
+        "Colors:Header": group(bg, fg),
+        "General": [("font", tde_font(s["font"])), ("fixed", tde_font(s["fixed"])),
+                    ("menuFont", tde_font(s["font"])), ("toolBarFont", tde_font(s["font"])),
+                    ("smallestReadableFont", tde_font(" ".join(s["font"].split()[:-1] + ["8"]))),
+                    ("ColorScheme", "MerlinTDE")],
+        "WM": [("activeBackground", rgb(s["title"])), ("activeForeground", rgb(s["title_fg"])),
+               ("inactiveBackground", rgb(bg)), ("inactiveForeground", rgb(inactive(fg, bg)))],
+        "Icons": [("Theme", icons)],
+        "KDE": [("widgetStyle", "Fusion"), ("contrast", "4"), ("ShowIconsOnPushButtons", "true")],
+    }
+    write_ini_groups(os.path.join(XDG_CONFIG, "kdeglobals"), groups)
+
+
+def write_gsettings(s, slot, icons):
+    """GNOME programs (libadwaita light/dark, some file choosers) read GSettings."""
+    if not shutil.which("gsettings"):
+        return
+    try:
+        schemas = subprocess.run(["gsettings", "list-keys", "org.gnome.desktop.interface"],
+                                 capture_output=True, text=True, timeout=10).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return
+    values = {"color-scheme": "prefer-dark" if s["dark"] else "default",
+              "gtk-theme": slot, "icon-theme": icons, "font-name": s["font"],
+              "document-font-name": s["font"], "monospace-font-name": s["fixed"]}
+    if s["cursor"]:
+        values["cursor-theme"] = s["cursor"]
+    for k, v in values.items():
+        if k in schemas:
+            subprocess.call(["gsettings", "set", "org.gnome.desktop.interface", k, v],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+
+
+def write_settings(s, slot, icons):
+    common = {
+        "gtk-theme-name": slot,
+        "gtk-icon-theme-name": icons,
+        "gtk-font-name": s["font"],
+        "gtk-application-prefer-dark-theme": "true" if s["dark"] else "false",
+        "gtk-decoration-layout": "menu:minimize,maximize,close",
+        "gtk-xft-antialias": "1" if s["antialias"] else "0",
+        "gtk-xft-hinting": "0" if s["hintstyle"] == "hintnone" else "1",
+        "gtk-xft-hintstyle": s["hintstyle"],
+        "gtk-xft-rgba": s["rgba"],
+    }
+    if s["cursor"]:
+        common["gtk-cursor-theme-name"] = s["cursor"]
+    if s["cursor_size"]:
+        common["gtk-cursor-theme-size"] = str(s["cursor_size"])
+    g3 = dict(common, **{"gtk-button-images": "1", "gtk-menu-images": "1"})
+    set_ini(os.path.join(XDG_CONFIG, "gtk-3.0", "settings.ini"), g3)
+    set_ini(os.path.join(XDG_CONFIG, "gtk-4.0", "settings.ini"), common)
+
+    g2 = [BEGIN2, 'gtk-theme-name = "%s"' % slot, 'gtk-icon-theme-name = "%s"' % icons,
+          'gtk-font-name = "%s"' % s["font"], "gtk-button-images = 1", "gtk-menu-images = 1"]
+    if s["cursor"]:
+        g2.append('gtk-cursor-theme-name = "%s"' % s["cursor"])
+    g2.append(END2)
+    replace_block(os.path.join(HOME, ".gtkrc-2.0"), BEGIN2, END2, "\n".join(g2))
+
+    replace_block(os.path.join(XDG_CONFIG, "gtk-4.0", "gtk.css"), BEGIN, END, libadwaita_css(s))
+
+    x = ['Net/ThemeName "%s"' % slot, 'Net/IconThemeName "%s"' % icons,
+         'Gtk/FontName "%s"' % s["font"], 'Gtk/MonospaceFontName "%s"' % s["fixed"],
+         'Gtk/DecorationLayout "menu:minimize,maximize,close"',
+         "Gtk/ButtonImages 1", "Gtk/MenuImages 1", "Gtk/EnableAnimations 1",
+         "Net/EnableEventSounds 0", "Net/EnableInputFeedbackSounds 0",
+         "Xft/Antialias %d" % (1 if s["antialias"] else 0),
+         "Xft/Hinting %d" % (0 if s["hintstyle"] == "hintnone" else 1),
+         'Xft/HintStyle "%s"' % s["hintstyle"], 'Xft/RGBA "%s"' % s["rgba"]]
+    if s["cursor"]:
+        x.append('Gtk/CursorThemeName "%s"' % s["cursor"])
+    if s["cursor_size"]:
+        x.append("Gtk/CursorThemeSize %d" % s["cursor_size"])
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(XSETTINGS_CONF + ".tmp", "w", encoding="utf-8") as f:
+        f.write("# generated by merlin-toolkit-theme\n" + "\n".join(x) + "\n")
+    os.replace(XSETTINGS_CONF + ".tmp", XSETTINGS_CONF)
+
+
+# --- main -----------------------------------------------------------------------------
+
+def fingerprint(s):
+    keys = sorted(k for k in s if k not in ("cursor", "cursor_size"))
+    data = VERSION + repr([(k, s[k]) for k in keys])
+    for t in ("/usr/share/themes/Greybird/gtk-3.0/gtk.css", "/usr/share/themes/Greybird-dark/gtk-3.0/gtk.css"):
+        try:
+            data += str(os.stat(t).st_mtime)
+        except OSError:
+            pass
+    return hashlib.sha1(data.encode()).hexdigest()
+
+
+def read_state():
+    st = {}
+    try:
+        for line in open(STATE, encoding="utf-8"):
+            if "=" in line:
+                k, v = line.rstrip("\n").split("=", 1)
+                st[k] = v
+    except OSError:
+        pass
+    return st
+
+
+def apply(force=False):
+    s = read_tde()
+    st = read_state()
+    fp = fingerprint(s)
+    slot = st.get("slot")
+    if force or st.get("fingerprint") != fp or slot not in SLOTS or \
+            not os.path.isdir(os.path.join(THEMES, slot or "-")):
+        slot = SLOTS[1] if slot == SLOTS[0] else SLOTS[0]
+        t = time.time()
+        build_theme(s, slot)
+        log("theme %s built in %.1fs" % (slot, time.time() - t))
+    icons = build_icons(s)
+    write_settings(s, slot, icons)
+    write_kdeglobals(s, icons)
+    try:
+        write_gsettings(s, slot, icons)
+    except subprocess.SubprocessError:
+        pass
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(STATE, "w", encoding="utf-8") as f:
+        f.write("fingerprint=%s\nslot=%s\n" % (fp, slot))
+    return slot
+
+
+class Inotify:
+    IN_CLOSE_WRITE, IN_MOVED_TO, IN_CREATE = 0x8, 0x80, 0x100
+
+    def __init__(self):
+        self.libc = ctypes.CDLL(ctypes.util.find_library("c") or "libc.so.6", use_errno=True)
+        self.fd = self.libc.inotify_init1(os.O_CLOEXEC)
+        if self.fd < 0:
+            raise OSError(ctypes.get_errno(), "inotify_init1")
+
+    def add(self, path):
+        return self.libc.inotify_add_watch(self.fd, path.encode(),
+                                           self.IN_CLOSE_WRITE | self.IN_MOVED_TO | self.IN_CREATE)
+
+    def names(self, timeout=None):
+        import select
+        r, _, _ = select.select([self.fd], [], [], timeout)
+        if not r:
+            return []
+        buf = os.read(self.fd, 65536)
+        out, i = [], 0
+        while i + 16 <= len(buf):
+            wd, mask, cookie, n = struct.unpack("iIII", buf[i:i + 16])
+            out.append(buf[i + 16:i + 16 + n].rstrip(b"\0").decode(errors="replace"))
+            i += 16 + n
+        return out
+
+
+WATCHED = {"tdeglobals", "kcminputrc"}
+
+
+def start_xsettingsd():
+    if not shutil.which("xsettingsd") or not os.environ.get("DISPLAY"):
+        return None
+    try:
+        return subprocess.Popen(["xsettingsd", "-c", XSETTINGS_CONF],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
+def watch():
+    apply()
+    xs = start_xsettingsd()
+    cfgdir = os.path.join(TDEHOME, "share", "config")
+    os.makedirs(cfgdir, exist_ok=True)
+    ino = Inotify()
+    ino.add(cfgdir)
+    signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
+    pending = None
+    try:
+        while True:
+            timeout = None if pending is None else max(0.0, pending - time.time())
+            names = ino.names(timeout)
+            if any(n in WATCHED for n in names):
+                pending = time.time() + 1.0      # TDE writes several files in a row
+                continue
+            if pending is not None and time.time() >= pending:
+                pending = None
+                try:
+                    apply()
+                except Exception as e:      # never let the session helper die
+                    log("apply failed:", e)
+                if xs and xs.poll() is None:
+                    xs.send_signal(signal.SIGHUP)
+                elif xs is not None:
+                    xs = start_xsettingsd()
+    finally:
+        if xs and xs.poll() is None:
+            xs.terminate()
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "apply"
+    if cmd == "watch":
+        watch()
+    elif cmd in ("apply", "--force"):
+        slot = apply(force=(cmd == "--force" or "--force" in sys.argv))
+        # tell a running xsettingsd of this user to reload
+        subprocess.call(["pkill", "-HUP", "-u", str(os.getuid()), "-x", "xsettingsd"],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(slot)
+    else:
+        print("usage: merlin-toolkit-theme [apply [--force] | watch]", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

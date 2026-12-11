@@ -38,11 +38,27 @@ after the next ISO build. Software is installed with
 | Login | TDM | `merlin` theme: user list panel, like Mandrake's KDM |
 | Session splash | ksplash | `Merlin Linux` theme with flashing icons |
 | Desktop | Trinity R14.1 (KDE 3.5) | **Ia Ora** widget style and window decoration (from the TDE repository, originally by Mandriva), Merlin Linux colour scheme, round Merlin K Menu button and K Menu side image |
-| GTK 2/3/4 programs | Greybird + murrine | light grey, blue selection, DejaVu Sans 10, Crystal SVG icons (Adwaita as fallback); GNOME/libadwaita programs get Merlin colours through `~/.config/gtk-4.0/gtk.css` |
-| Qt 5/6 programs | `qt5/qt6-gtk-platformtheme` | follow the GTK settings (`QT_QPA_PLATFORMTHEME=gtk3` in `/etc/profile.d/merlin-toolkits.sh`) |
+| Other toolkits | `merlin-toolkit-theme` | GTK 2/3/4, GNOME (libadwaita) and Qt 5/6 programs follow the colours, font, icons and cursor chosen in the Trinity Control Center – see below |
 | Compositing | compton-tde | subtle shadows and menu fading, xrender backend (works on any GPU and in VMs) |
 | Software | Merlin Software Center: `apt` (system) + AppImages + `appman` | hint shown when a terminal opens |
 | Installer | Calamares 3.3 | Merlin Linux branding, slideshow in Polish/English |
+
+## Programs of other toolkits
+
+`merlin-toolkit-theme` (package `merlin-desktop-settings`) runs with every TDE session and
+watches the Trinity settings. Whenever the colour scheme, font, icons or cursor change, it:
+
+- recolours Greybird (Greybird-dark for dark schemes) with the TDE colours – CSS, gtkrc,
+  SVG and PNG files – into `~/.local/share/themes/Merlin-TDE-a` / `-b` for GTK 2, 3 and 4;
+  `xsettingsd` passes the new theme to running GTK programs at once;
+- writes the libadwaita colours into `~/.config/gtk-4.0/gtk.css` and light/dark into
+  GSettings, because GNOME programs ignore themes;
+- writes `~/.config/kdeglobals` (KDE 5 format) for Qt 5/6 and KDE Frameworks programs
+  (`QT_QPA_PLATFORMTHEME=kde`);
+- makes the TDE icon theme visible to GTK and Qt, with Adwaita as fallback.
+
+GTK programs change immediately; GNOME and Qt programs on their next start.
+`merlin-toolkit-theme apply` runs it once by hand.
 
 ## Quick start
 

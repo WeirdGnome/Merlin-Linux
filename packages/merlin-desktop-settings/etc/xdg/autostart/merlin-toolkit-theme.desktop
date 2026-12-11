@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Merlin toolkit theme
+Comment=GTK, GNOME and Qt programs follow the Trinity look
+Exec=/usr/bin/merlin-toolkit-theme watch
+NoDisplay=true
+OnlyShowIn=TDE;
+X-GNOME-Autostart-Phase=Initialization
