@@ -1,0 +1,11 @@
+# --- Tylko na nośniku Live (Calamares usuwa je po instalacji) ---
+live-boot
+live-boot-initramfs-tools
+live-config
+live-config-sysvinit
+calamares
+user-setup
+live-tools
+iproute2
+uuid-runtime
+squashfs-tools

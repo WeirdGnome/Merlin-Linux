@@ -1,0 +1,11 @@
+Package: classicos-live
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: admin
+Priority: optional
+Depends: live-boot, live-config, live-config-sysvinit, user-setup, live-tools, sudo, classicos-calamares-settings
+Description: classicOS - sesja Live
+ Ustawienia używane wyłącznie na nośniku Live: automatyczne logowanie
+ w TDM i ikona "Zainstaluj classicOS" na pulpicie. Instalator usuwa ten
+ pakiet z zainstalowanego systemu.

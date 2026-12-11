@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=classicOS – first login
+Name[pl]=classicOS – pierwsze logowanie
+Exec=/usr/libexec/classicos/firstrun
+NoDisplay=true

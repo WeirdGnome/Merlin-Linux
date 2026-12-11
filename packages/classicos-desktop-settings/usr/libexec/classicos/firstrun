@@ -1,0 +1,18 @@
+#!/bin/sh
+# classicOS: jednorazowe przygotowanie konta przy pierwszym logowaniu do TDE.
+# Kopiuje skróty classicOS na pulpit (folder wg xdg-user-dirs, np. ~/Pulpit).
+STAMP="${XDG_CONFIG_HOME:-$HOME/.config}/classicos/firstrun-done"
+[ -e "$STAMP" ] && exit 0
+
+command -v xdg-user-dirs-update >/dev/null 2>&1 && xdg-user-dirs-update >/dev/null 2>&1
+DESK="$(xdg-user-dir DESKTOP 2>/dev/null)"
+[ -n "$DESK" ] && [ "$DESK" != "$HOME" ] || DESK="$HOME/Desktop"
+mkdir -p "$DESK"
+for f in /usr/share/classicos/desktop-links/*.desktop; do
+    [ -e "$f" ] || continue
+    [ -e "$DESK/$(basename "$f")" ] || cp "$f" "$DESK/"
+done
+
+mkdir -p "$(dirname "$STAMP")"
+touch "$STAMP"
+exit 0

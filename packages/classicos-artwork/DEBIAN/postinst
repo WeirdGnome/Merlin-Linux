@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+THEME_DIR=/usr/share/grub/themes/classicos
+if [ "$1" = configure ]; then
+    # Czcionki dla motywu GRUB (format .pf2)
+    if command -v grub-mkfont >/dev/null 2>&1; then
+        for spec in "DejaVuSans:14" "DejaVuSans:18" "DejaVuSans-Bold:18" "DejaVuSansMono:16"; do
+            f="${spec%%:*}"; s="${spec##*:}"
+            ttf="/usr/share/fonts/truetype/dejavu/$f.ttf"
+            [ -f "$ttf" ] && grub-mkfont -s "$s" -o "$THEME_DIR/$f-$s.pf2" "$ttf" >/dev/null 2>&1 || true
+        done
+    fi
+    # Motyw Plymouth
+    if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+        plymouth-set-default-theme classicos >/dev/null 2>&1 || true
+        if [ -x /usr/sbin/update-initramfs ] && [ -z "$CLASSICOS_NO_INITRAMFS" ]; then
+            update-initramfs -u >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+exit 0

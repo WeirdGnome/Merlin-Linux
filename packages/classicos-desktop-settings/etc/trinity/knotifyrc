@@ -1,0 +1,6 @@
+# classicOS: dźwięki powiadomień TDE przez PipeWire (paplay) zamiast aRts
+[Misc]
+Use Arts=false
+Use external player=true
+External player=/usr/bin/paplay
+Volume=80

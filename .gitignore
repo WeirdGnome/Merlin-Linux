@@ -1,0 +1,6 @@
+# katalogi budowania
+work/
+out/
+*.iso
+*.sha256
+__pycache__/

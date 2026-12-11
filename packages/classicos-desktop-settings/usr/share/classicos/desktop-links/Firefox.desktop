@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Firefox
+Name[pl]=Przeglądarka Firefox
+Exec=firefox-esr %u
+Terminal=false
+Icon=firefox-esr

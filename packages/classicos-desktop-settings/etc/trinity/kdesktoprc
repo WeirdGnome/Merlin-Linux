@@ -1,0 +1,11 @@
+[Background Common]
+CommonDesktop=true
+
+[Desktop0]
+BackgroundMode=Flat
+Color1=30,70,150
+Color2=17,40,92
+BlendMode=NoBlending
+MultiWallpaperMode=NoMulti
+Wallpaper=/usr/share/wallpapers/classicos/classicos-waves.jpg
+WallpaperMode=ScaleAndCrop

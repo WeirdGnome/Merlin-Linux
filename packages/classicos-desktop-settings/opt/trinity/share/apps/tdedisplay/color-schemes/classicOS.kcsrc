@@ -1,0 +1,26 @@
+[Color Scheme]
+Name=classicOS
+background=236,239,244
+foreground=0,0,0
+buttonBackground=226,232,242
+buttonForeground=0,0,0
+selectBackground=54,100,180
+selectForeground=255,255,255
+windowBackground=255,255,255
+windowForeground=0,0,0
+alternateBackground=238,244,252
+linkColor=30,80,170
+visitedLinkColor=110,50,150
+contrast=7
+activeBackground=44,86,164
+activeBlend=86,140,214
+activeForeground=255,255,255
+activeTitleBtnBg=110,160,226
+inactiveBackground=196,208,226
+inactiveBlend=222,229,240
+inactiveForeground=70,82,104
+inactiveTitleBtnBg=210,220,234
+frame=196,208,226
+inactiveFrame=210,218,230
+handle=196,208,226
+inactiveHandle=210,218,230

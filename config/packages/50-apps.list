@@ -1,0 +1,20 @@
+# --- Aplikacje (lekki, ale kompletny zestaw) ---
+firefox-esr
+firefox-esr-l10n-pl
+vlc
+synaptic
+fonts-dejavu
+fonts-liberation2
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-croscore
+gtk2-engines-pixbuf
+# --- Kodeki multimediów ---
+ffmpeg
+libxine2-ffmpeg
+libxine2-plugins
+libxine2-misc-plugins
+libdvdnav4
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PipeWire (classicOS)
+Comment=Serwer dźwięku PipeWire dla sesji bez systemd
+Exec=/usr/libexec/classicos/pipewire-session
+NoDisplay=true
+X-GNOME-Autostart-Phase=Initialization

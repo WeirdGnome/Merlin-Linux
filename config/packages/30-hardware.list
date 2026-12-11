@@ -1,0 +1,65 @@
+# --- Sieć / WiFi ---
+network-manager
+wpasupplicant
+wireless-regdb
+iw
+rfkill
+avahi-daemon
+libnss-mdns
+openssh-client
+modemmanager
+dnsmasq-base
+ppp
+mobile-broadband-provider-info
+# --- Bluetooth ---
+bluez
+bluez-obexd
+# --- Dźwięk (PipeWire) ---
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+libspa-0.2-bluetooth
+pulseaudio-utils
+alsa-utils
+pavucontrol
+# --- Drukowanie i skanowanie ---
+cups
+cups-browsed
+cups-filters
+cups-pk-helper
+ipp-usb
+printer-driver-gutenprint
+printer-driver-hpcups
+printer-driver-brlaser
+printer-driver-splix
+printer-driver-foo2zjs
+printer-driver-escpr
+system-config-printer
+sane-utils
+sane-airscan
+# --- Dyski, zasilanie, urządzenia ---
+udisks2
+upower
+acpid
+acpi-support-base
+ntfs-3g
+exfatprogs
+btrfs-progs
+gvfs-fuse
+smartmontools
+gparted
+# --- Grafika / X11 ---
+xserver-xorg
+xserver-xorg-input-all
+xserver-xorg-video-all
+xserver-xorg-input-libinput
+x11-xserver-utils
+x11-utils
+xinit
+xdg-utils
+xdg-user-dirs
+mesa-utils
+mesa-vulkan-drivers
+libgl1-mesa-dri
+va-driver-all

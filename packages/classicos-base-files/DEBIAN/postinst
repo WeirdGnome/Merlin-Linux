@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    # /etc/os-release to w Debianie/Devuanie dowiązanie do /usr/lib/os-release
+    [ -L /etc/os-release ] || ln -sf ../usr/lib/os-release /etc/os-release
+    if [ -x /usr/sbin/update-grub ] && [ -f /boot/grub/grub.cfg ]; then
+        update-grub >/dev/null 2>&1 || true
+    fi
+fi
+exit 0

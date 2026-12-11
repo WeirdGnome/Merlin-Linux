@@ -1,0 +1,15 @@
+Package: classicos-appman-support
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: utils
+Priority: optional
+Depends: coreutils, curl, wget, grep, sed, less, tar, gzip, unzip, xz-utils, 7zip, binutils, bsdextrautils, util-linux, file, libnotify-bin, ca-certificates, libfuse2t64, fuse3, zsync, desktop-file-utils, shared-mime-info, xdg-utils
+Recommends: bubblewrap, git
+Description: classicOS - AppMan: instalacja programów bez roota
+ Zależności podstawowe i opcjonalne AppMan (ivan-hc/AM) oraz polecenie
+ "appman", które przy pierwszym uruchomieniu instaluje AppMan w
+ ~/.local/bin użytkownika (z kopii dołączonej do systemu lub z sieci)
+ i ustawia katalog programów na ~/Applications.
+ .
+ Pakiety systemowe: apt. Programy (AppImage): appman.

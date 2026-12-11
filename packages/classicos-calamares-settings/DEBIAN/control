@@ -1,0 +1,12 @@
+Package: classicos-calamares-settings
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: admin
+Priority: optional
+Depends: calamares (>= 3.3), qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, sudo, classicos-artwork, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober, dosfstools, mtools, cryptsetup
+Recommends: tdesudo-trinity
+Description: classicOS - instalator Calamares (branding i konfiguracja)
+ Konfiguracja i oprawa graficzna instalatora Calamares dla classicOS:
+ kreator w barwach systemu, pokaz slajdów, instalacja GRUB (BIOS i UEFI)
+ z pakietów na nośniku, usunięcie składników Live po instalacji.

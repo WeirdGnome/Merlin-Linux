@@ -1,0 +1,18 @@
+[Style]
+PluginLib=twin3_iaora
+CustomButtonPositions=false
+
+[Windows]
+FocusPolicy=ClickToFocus
+Placement=Smart
+
+[Notification Messages]
+# Kompozytor TDE (compton-tde): cienie i płynne menu. Wyłączenie:
+# Centrum sterowania → Wygląd → Okna → Przezroczystość
+UseTranslucency=true
+
+[Translucency]
+TranslucentActiveWindows=false
+TranslucentInactiveWindows=false
+TranslucentMovingWindows=false
+TranslucentDocks=false
