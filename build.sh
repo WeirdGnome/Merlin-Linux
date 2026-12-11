@@ -96,8 +96,9 @@ check_host() {
 # Pobiera plik .deb z repozytorium na podstawie indeksu Packages
 fetch_deb() {  # fetch_deb <mirror> <suite> <component> <package> <dest>
     local mirror="$1" suite="$2" comp="$3" pkg="$4" dest="$5" file
-    file="$(curl -fsSL "$mirror/dists/$suite/$comp/binary-$ARCH/Packages.xz" | xzcat \
-        | awk -v p="$pkg" '/^Package:/{n=$2} /^Filename:/{if(n==p){print $2; exit}}')"
+    curl -fsSL "$mirror/dists/$suite/$comp/binary-$ARCH/Packages.xz" -o "$CACHE/Packages-$comp.xz" || return 1
+    file="$(xzcat "$CACHE/Packages-$comp.xz" \
+        | awk -v p="$pkg" '/^Package:/{n=$2} /^Filename:/{if(n==p && !done){print $2; done=1}}')"
     [ -n "$file" ] || return 1
     curl -fsSL "$mirror/$file" -o "$dest"
 }
