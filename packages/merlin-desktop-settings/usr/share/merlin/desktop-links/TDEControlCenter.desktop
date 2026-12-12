@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Control Center
+Name[pl]=Centrum sterowania
+Comment=All settings of Merlin Linux: look, network, firewall, drivers, devices
+Comment[pl]=Wszystkie ustawienia Merlin Linux: wygląd, sieć, zapora, sterowniki, urządzenia
+Exec=kcontrol
+Icon=kcontrol
+Terminal=false

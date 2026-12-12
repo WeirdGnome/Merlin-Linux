@@ -3,4 +3,8 @@ set -e
 if [ "$1" = remove ] || [ "$1" = purge ]; then
     [ -L /usr/share/icons/crystalsvg ] && rm -f /usr/share/icons/crystalsvg
 fi
+if [ "$1" = remove ] || [ "$1" = purge ] || [ "$1" = abort-install ]; then
+    dpkg-divert --package merlin-desktop-settings --rename --quiet \
+        --remove /opt/trinity/share/applications/tde/kcmgtk.desktop || true
+fi
 exit 0

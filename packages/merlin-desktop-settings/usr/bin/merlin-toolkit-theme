@@ -6,6 +6,12 @@
 #   merlin-toolkit-theme watch   apply, run xsettingsd and re-apply whenever the TDE
 #                                settings change (started with the TDE session)
 #
+# Choices (Control Center → Appearance & Themes → GTK and Qt Programs, file merlintoolkitsrc):
+#   [General] Follow=true          re-apply by itself when the Trinity look changes
+#             GtkColors=tde|greybird  TDE colours on Greybird, or Greybird's own colours
+#             GtkVariant=auto|light|dark  with GtkColors=greybird: which Greybird
+#             Qt=true              Qt 5/6 programs get the TDE colours, fonts and icons
+#
 # How: the TDE colour scheme is mapped onto Greybird (Greybird-dark for dark schemes).
 # Every colour in the theme's CSS, gtkrc, SVG and PNG files is moved to the matching TDE
 # colour (backgrounds to the window colour, text to the text colour, blue accents to the
@@ -145,6 +151,14 @@ def read_tde():
     if s["rgba"] not in ("rgb", "bgr", "vrgb", "vbgr", "none"):
         s["rgba"] = "rgb"
     s["dark"] = lum(s["bg"]) < 0.45
+    o = tde_config("merlintoolkitsrc")
+    opt = lambda key, d: (o.get(("General", key)) or d).strip().lower()
+    s["follow"] = opt("Follow", "true") != "false"
+    s["gtk_colors"] = opt("GtkColors", "tde") if opt("GtkColors", "tde") in ("tde", "greybird") else "tde"
+    s["qt"] = opt("Qt", "true") != "false"
+    variant = opt("GtkVariant", "auto")
+    if s["gtk_colors"] == "greybird" and variant in ("light", "dark"):
+        s["dark"] = variant == "dark"
     return s
 
 
@@ -716,7 +730,8 @@ def write_settings(s, slot, icons):
     g2.append(END2)
     replace_block(os.path.join(HOME, ".gtkrc-2.0"), BEGIN2, END2, "\n".join(g2))
 
-    replace_block(os.path.join(XDG_CONFIG, "gtk-4.0", "gtk.css"), BEGIN, END, libadwaita_css(s))
+    replace_block(os.path.join(XDG_CONFIG, "gtk-4.0", "gtk.css"), BEGIN, END,
+                  libadwaita_css(s) if s["gtk_colors"] == "tde" else BEGIN + "\n" + END)
 
     x = ['Net/ThemeName "%s"' % slot, 'Net/IconThemeName "%s"' % icons,
          'Gtk/FontName "%s"' % s["font"], 'Gtk/MonospaceFontName "%s"' % s["fixed"],
@@ -739,7 +754,7 @@ def write_settings(s, slot, icons):
 # --- main -----------------------------------------------------------------------------
 
 def fingerprint(s):
-    keys = sorted(k for k in s if k not in ("cursor", "cursor_size"))
+    keys = sorted(k for k in s if k not in ("cursor", "cursor_size", "follow", "qt"))
     data = VERSION + repr([(k, s[k]) for k in keys])
     for t in ("/usr/share/themes/Greybird/gtk-3.0/gtk.css", "/usr/share/themes/Greybird-dark/gtk-3.0/gtk.css"):
         try:
@@ -766,6 +781,21 @@ def apply(force=False):
     st = read_state()
     fp = fingerprint(s)
     slot = st.get("slot")
+    if s["gtk_colors"] == "greybird":
+        # Greybird's own colours: the installed theme as it is
+        theme = "Greybird-dark" if s["dark"] and os.path.isdir("/usr/share/themes/Greybird-dark") else "Greybird"
+        icons = build_icons(s)
+        write_settings(s, theme, icons)
+        if s["qt"]:
+            write_kdeglobals(s, icons)
+        try:
+            write_gsettings(s, theme, icons)
+        except subprocess.SubprocessError:
+            pass
+        os.makedirs(STATE_DIR, exist_ok=True)
+        with open(STATE, "w", encoding="utf-8") as f:
+            f.write("fingerprint=%s\nslot=%s\n" % (fp, slot or ""))
+        return theme
     if force or st.get("fingerprint") != fp or slot not in SLOTS or \
             not os.path.isdir(os.path.join(THEMES, slot or "-")):
         slot = SLOTS[1] if slot == SLOTS[0] else SLOTS[0]
@@ -774,7 +804,8 @@ def apply(force=False):
         log("theme %s built in %.1fs" % (slot, time.time() - t))
     icons = build_icons(s)
     write_settings(s, slot, icons)
-    write_kdeglobals(s, icons)
+    if s["qt"]:
+        write_kdeglobals(s, icons)
     try:
         write_gsettings(s, slot, icons)
     except subprocess.SubprocessError:
@@ -812,7 +843,7 @@ class Inotify:
         return out
 
 
-WATCHED = {"tdeglobals", "kcminputrc"}
+WATCHED = {"tdeglobals", "kcminputrc", "merlintoolkitsrc"}
 
 
 def start_xsettingsd():
@@ -826,7 +857,8 @@ def start_xsettingsd():
 
 
 def watch():
-    apply()
+    if read_tde()["follow"]:
+        apply()
     xs = start_xsettingsd()
     cfgdir = os.path.join(TDEHOME, "share", "config")
     os.makedirs(cfgdir, exist_ok=True)
@@ -844,6 +876,9 @@ def watch():
             if pending is not None and time.time() >= pending:
                 pending = None
                 try:
+                    if not read_tde()["follow"]:
+                        log("following the Trinity look is switched off")
+                        continue
                     apply()
                 except Exception as e:      # never let the session helper die
                     log("apply failed:", e)

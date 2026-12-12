@@ -1,0 +1,11 @@
+#!/bin/sh
+# Merlin Linux: hides the old Trinity module "GTK Styles and Fonts" (gtk-qt-engine): the look
+# of GTK programs is set by merlin-toolkit-theme and its module "GTK and Qt Programs";
+# the old one would write ~/.gtkrc-2.0 over it at every login.
+set -e
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package merlin-desktop-settings --rename --quiet \
+        --divert /opt/trinity/share/applications/tde/kcmgtk.desktop.merlin-hidden \
+        --add /opt/trinity/share/applications/tde/kcmgtk.desktop
+fi
+exit 0
