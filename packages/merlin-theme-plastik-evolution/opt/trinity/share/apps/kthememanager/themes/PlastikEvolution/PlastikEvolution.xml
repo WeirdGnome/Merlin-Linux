@@ -1,0 +1,91 @@
+<!DOCTYPE ktheme>
+<ktheme version="1" >
+  <general>
+    <author value="Merlin Linux" />
+    <email value="" />
+    <homepage value="https://github.com/WeirdGnome/Merlin-Linux" />
+    <comment value="Light blue Plastik look: QtCurve widgets, Plastik window decoration, wave wallpaper and its own sounds" />
+    <version value="1.0" />
+  </general>
+  <desktop number="0" common="1" >
+    <mode id="Flat" />
+    <color1 rgb="#e1eaf5" />
+    <color2 rgb="#9bb2ce" />
+    <blending mode="NoBlending" balance="100" reverse="0" />
+    <pattern name="" />
+    <wallpaper mode="Scaled" url="/usr/share/wallpapers/merlin/plastik-evolution.png" />
+  </desktop>
+  <screensaver name="" />
+  <sounds>
+    <event object="global" name="starttde" url="/opt/trinity/share/sounds/PlastikEvolution/startup.ogg" />
+    <event object="global" name="exittde" url="/opt/trinity/share/sounds/PlastikEvolution/logout.ogg" />
+    <event object="global" name="notification" url="/opt/trinity/share/sounds/PlastikEvolution/click.ogg" />
+    <event object="global" name="warning" url="/opt/trinity/share/sounds/PlastikEvolution/error.ogg" />
+    <event object="global" name="fatalerror" url="/opt/trinity/share/sounds/PlastikEvolution/critical.ogg" />
+    <event object="global" name="catastrophe" url="/opt/trinity/share/sounds/PlastikEvolution/critical.ogg" />
+    <event object="global" name="messageInformation" url="/opt/trinity/share/sounds/PlastikEvolution/notification.ogg" />
+    <event object="global" name="messageWarning" url="/opt/trinity/share/sounds/PlastikEvolution/error.ogg" />
+    <event object="global" name="messageCritical" url="/opt/trinity/share/sounds/PlastikEvolution/critical.ogg" />
+    <event object="global" name="messageboxQuestion" url="/opt/trinity/share/sounds/PlastikEvolution/question.ogg" />
+    <event object="twin" name="close" url="/opt/trinity/share/sounds/PlastikEvolution/window_close.ogg" />
+    <event object="twin" name="minimize" url="/opt/trinity/share/sounds/PlastikEvolution/minimize.ogg" />
+    <event object="twin" name="unminimize" url="/opt/trinity/share/sounds/PlastikEvolution/unminimize.ogg" />
+    <event object="twin" name="maximize" url="/opt/trinity/share/sounds/PlastikEvolution/maximize.ogg" />
+    <event object="twin" name="unmaximize" url="/opt/trinity/share/sounds/PlastikEvolution/minimize.ogg" />
+    <event object="twin" name="transnew" url="/opt/trinity/share/sounds/PlastikEvolution/menu_pop.ogg" />
+    <event object="twin" name="desktop1" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop2" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop3" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop4" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop5" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop6" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop7" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+    <event object="twin" name="desktop8" url="/opt/trinity/share/sounds/PlastikEvolution/desktop_switch.ogg" />
+  </sounds>
+  <colors contrast="7" >
+    <background rgb="#e1eaf5" object="global" />
+    <selectBackground rgb="#4a82c8" object="global" />
+    <foreground rgb="#182230" object="global" />
+    <windowForeground rgb="#141c28" object="global" />
+    <windowBackground rgb="#f2f7fd" object="global" />
+    <selectForeground rgb="#ffffff" object="global" />
+    <buttonBackground rgb="#d7e2f0" object="global" />
+    <buttonForeground rgb="#182230" object="global" />
+    <linkColor rgb="#1c5faf" object="global" />
+    <visitedLinkColor rgb="#7d4196" object="global" />
+    <alternateBackground rgb="#dae5f2" object="global" />
+    <activeForeground rgb="#ffffff" object="twin" />
+    <inactiveBackground rgb="#afc0d4" object="twin" />
+    <inactiveBlend rgb="#96aac0" object="twin" />
+    <activeBackground rgb="#70a0d8" object="twin" />
+    <activeBlend rgb="#b0ceee" object="twin" />
+    <inactiveForeground rgb="#55667a" object="twin" />
+    <activeTitleBtnBg rgb="#e08230" object="twin" />
+    <inactiveTitleBtnBg rgb="#a0b0c4" object="twin" />
+    <frame rgb="#9bb2ce" object="twin" />
+    <inactiveFrame rgb="#a5b6ca" object="twin" />
+    <handle rgb="#aac0da" object="twin" />
+  </colors>
+  <cursors name="" />
+  <wm type="builtin" name="twin3_plastik" >
+    <border size="1" />
+  </wm>
+  <konqueror>
+    <wallpaper url="" />
+    <bgcolor rgb="#f2f7fd" />
+  </konqueror>
+  <panel>
+    <background colorize="0" url="" />
+    <transparent value="0" />
+  </panel>
+  <widgets name="QtCurve" />
+  <fonts>
+    <font value="DejaVu Sans,10,-1,5,50,0,0,0,0,0" object="General" />
+    <fixed value="DejaVu Sans Mono,10,-1,5,50,0,0,0,0,0" object="General" />
+    <toolBarFont value="DejaVu Sans,9,-1,5,50,0,0,0,0,0" object="General" />
+    <menuFont value="DejaVu Sans,10,-1,5,50,0,0,0,0,0" object="General" />
+    <activeFont value="DejaVu Sans,10,-1,5,75,0,0,0,0,0" object="WM" />
+    <taskbarFont value="DejaVu Sans,10,-1,5,50,0,0,0,0,0" object="General" />
+    <StandardFont value="" object="FMSettings" />
+  </fonts>
+</ktheme>

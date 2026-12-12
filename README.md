@@ -165,6 +165,10 @@ stick, install the system, then install programs from your own AppImage collecti
   (about 280 MB), so the installer's **Drivers** page installs the right one **without internet**;
   drivers can also be copied to a USB stick and installed offline later. Kernel headers and DKMS
   are part of every installation, so drivers are rebuilt by themselves after each kernel update.
+- **Plastik Evolution theme:** a light blue Plastik look (QtCurve widgets, Plastik window
+  decoration with the title in the middle, wave wallpaper, its own sounds), chosen in Control
+  Center → Appearance & Themes → Theme Manager. The colors, QtCurve settings and sounds come
+  from files made with Gemini; `tools/plastik-evolution/` makes the sounds and the wallpaper.
 - **System snapshots:** [Merlin Snapshots](https://github.com/WeirdGnome/merlin-snapshots) –
   the installer puts the system on btrfs (subvolumes `@`, `@home`, `@cache`, `@log`) and makes
   a first snapshot "fresh installation"; one more is made by itself before every installation

@@ -1,0 +1,6 @@
+# Plastik Evolution: Plastik window decoration with the title in the middle
+[General]
+TitleAlignment=AlignHCenter
+AnimateButtons=true
+coloredBorder=true
+menuClose=false

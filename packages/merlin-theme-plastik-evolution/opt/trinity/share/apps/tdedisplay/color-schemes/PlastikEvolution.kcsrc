@@ -1,0 +1,25 @@
+[Color Scheme]
+Name=Plastik Evolution
+activeBackground=112,160,216
+activeBlend=176,206,238
+activeForeground=255,255,255
+activeTitleBtnBg=224,130,48
+alternateBackground=218,229,242
+background=225,234,245
+buttonBackground=215,226,240
+buttonForeground=24,34,48
+contrast=7
+foreground=24,34,48
+frame=155,178,206
+handle=170,192,218
+inactiveBackground=175,192,212
+inactiveBlend=150,170,192
+inactiveForeground=85,102,122
+inactiveFrame=165,182,202
+inactiveTitleBtnBg=160,176,196
+linkColor=28,95,175
+selectBackground=74,130,200
+selectForeground=255,255,255
+visitedLinkColor=125,65,150
+windowBackground=242,247,253
+windowForeground=20,28,40

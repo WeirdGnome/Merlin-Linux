@@ -1,0 +1,14 @@
+Package: merlin-theme-plastik-evolution
+Version: @VERSION@.0
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: x11
+Priority: optional
+Depends: tdebase-trinity, tde-style-qtcurve-trinity
+Description: Merlin Linux - Plastik Evolution theme for the Trinity desktop
+ A light blue Plastik look for the Trinity desktop, chosen in the Control
+ Center under Appearance & Themes → Theme Manager:
+  - Plastik Evolution colors and QtCurve widget settings;
+  - Plastik window decoration with the title in the middle;
+  - wave wallpaper and a glossy panel background;
+  - its own set of sounds (startup, logout, messages, window events).
