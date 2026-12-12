@@ -1,0 +1,40 @@
+#!/bin/sh
+# Merlin Linux / Calamares: sterowniki zamknięte z nośnika (katalog /drivers, pula pakietów
+# zbudowana przez merlin-drivers-helper build-pool).
+#   calamares-drivers ROOT auto   – skopiuj pulę i zainstaluj zalecany sterownik NVIDIA/Broadcom
+#   calamares-drivers ROOT copy   – tylko skopiuj pulę (Menedżer sterowników zainstaluje offline)
+# Pula trafia do /var/lib/merlin-drivers/pool tylko wtedy, gdy komputer ma urządzenie,
+# które z niej korzysta – inne komputery nie tracą na nią miejsca.
+set -u
+ROOT="${1:?brak katalogu docelowego}"
+MODE="${2:-auto}"
+MEDIUM=/run/live/medium
+POOL="$MEDIUM/drivers"
+HELPER=/usr/libexec/merlin-drivers/merlin-drivers-helper
+export DEBIAN_FRONTEND=noninteractive
+
+if [ ! -f "$POOL/merlin-drivers.json" ] || [ ! -x "$ROOT$HELPER" ]; then
+    echo "Merlin Linux: brak puli sterowników na nośniku albo Menedżera sterowników – pomijam"
+    exit 0
+fi
+
+# urządzenia z wyborem sterownika (NVIDIA, Broadcom wl) – wykrywanie w systemie Live
+kinds="$(MERLIN_DRIVERS_POOL="$POOL" python3 "$HELPER" detect 2>/dev/null \
+         | python3 -c 'import json,sys; print(" ".join(sorted({d["kind"] for d in json.load(sys.stdin)["devices"]})))' \
+         2>/dev/null || true)"
+echo "Merlin Linux: urządzenia: ${kinds:-brak}"
+case " $kinds " in
+    *" gpu "*|*" wifi "*) ;;
+    *) echo "Merlin Linux: ten komputer nie potrzebuje sterowników zamkniętych"; exit 0 ;;
+esac
+
+mkdir -p "$ROOT/var/lib/merlin-drivers"
+rm -rf "$ROOT/var/lib/merlin-drivers/pool"
+cp -a "$POOL" "$ROOT/var/lib/merlin-drivers/pool"
+echo "Merlin Linux: pula sterowników skopiowana ($(du -sh "$ROOT/var/lib/merlin-drivers/pool" | cut -f1))"
+
+[ "$MODE" = auto ] || exit 0
+chroot "$ROOT" env MERLIN_DRIVERS_POOL=/var/lib/merlin-drivers/pool python3 "$HELPER" install-recommended \
+    | sed -n 's/^\(RESULT\|LOG\) /Merlin Linux: /p'
+# błąd instalacji sterownika nie przerywa instalacji systemu (zostaje Nouveau / sterownik z jądra)
+exit 0

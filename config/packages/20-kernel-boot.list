@@ -4,6 +4,8 @@ initramfs-tools
 firmware-linux-free
 firmware-linux-nonfree
 firmware-misc-nonfree
+# Nouveau na kartach NVIDIA RTX 20xx i nowszych bez tego nie ruszy (GSP)
+firmware-nvidia-graphics
 firmware-amd-graphics
 firmware-intel-graphics
 firmware-iwlwifi

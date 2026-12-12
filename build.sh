@@ -233,7 +233,7 @@ stage_packages() {
         info "dodatkowe pakiety: $(cd "$EXTRA_DEBS" && ls -- *.deb | tr '\n' ' ')"
         cp "$EXTRA_DEBS"/*.deb "$CHROOT/tmp/merlin-debs/"
     else
-        info "UWAGA: brak pakietów w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh i scripts/fetch-merlin-player.sh, scripts/fetch-merlin-firewall.sh, scripts/fetch-merlin-retro.sh)"
+        info "UWAGA: brak pakietów w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh i scripts/fetch-merlin-player.sh, scripts/fetch-merlin-firewall.sh, scripts/fetch-merlin-retro.sh, scripts/fetch-merlin-drivers.sh)"
     fi
     local debs=() d
     for d in "$CHROOT"/tmp/merlin-debs/*.deb; do debs+=("/tmp/merlin-debs/$(basename "$d")"); done
@@ -294,8 +294,13 @@ EOF
 
 # =============================================================================
 stage_pool() {
-    log "Etap 5/7: pakiety GRUB dla instalatora (/pool na nośniku)"
+    log "Etap 5/7: pakiety GRUB i sterowniki na nośniku (/pool, /drivers)"
     mount_chroot
+    # lista pakietów świeżo zainstalowanego systemu: Menedżer sterowników liczy z niej,
+    # czego sterownik potrzebuje na czystym Merlin Linux (pula /drivers, kopia na pendrive)
+    mkdir -p "$CHROOT/usr/share/merlin"
+    in_chroot dpkg-query -W -f='${Package}\n' | grep -vxE "$(read_list config/packages/70-installer-live.list | paste -sd'|')" \
+        > "$CHROOT/usr/share/merlin/base-packages.list" || true
     rm -rf "$ISODIR/pool"
     mkdir -p "$ISODIR/pool/bios" "$ISODIR/pool/efi"
     local set dir
@@ -312,6 +317,26 @@ stage_pool() {
         rm -rf "${CHROOT:?}$dir"
         info "$set: $(ls "$ISODIR/pool/$set" | wc -l) pakietów"
     done
+
+    # sterowniki zamknięte (NVIDIA 550 / open / 535, Broadcom wl) z nagłówkami jądra z nośnika:
+    # instalator i Menedżer sterowników instalują je bez internetu
+    rm -rf "$ISODIR/drivers"
+    if [ -x "$CHROOT/usr/libexec/merlin-drivers/merlin-drivers-helper" ]; then
+        local kver
+        kver="$(basename "$(ls -d "$CHROOT"/lib/modules/* | sort -V | tail -n1)")"
+        rm -rf "$CHROOT/tmp/drivers-pool"
+        in_chroot env MERLIN_DRIVERS_KVER="$kver" /usr/libexec/merlin-drivers/merlin-drivers-helper \
+            build-pool /tmp/drivers-pool | grep -E '^(RESULT|LOG (pool|skipped))' || true
+        if [ -f "$CHROOT/tmp/drivers-pool/merlin-drivers.json" ]; then
+            cp -a "$CHROOT/tmp/drivers-pool" "$ISODIR/drivers"
+            info "sterowniki: $(ls "$ISODIR/drivers/packages" | wc -l) pakietów, $(du -sh "$ISODIR/drivers" | cut -f1)"
+        else
+            info "UWAGA: nie udało się zbudować puli sterowników – ISO bez /drivers"
+        fi
+        rm -rf "${CHROOT:?}/tmp/drivers-pool"
+    else
+        info "UWAGA: brak merlin-drivers w systemie – ISO bez puli sterowników"
+    fi
 }
 
 # =============================================================================

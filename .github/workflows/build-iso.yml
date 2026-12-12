@@ -42,8 +42,9 @@ jobs:
           player="$(tag WeirdGnome/merlin-player)"
           firewall="$(tag WeirdGnome/merlin-firewall)"
           retro="$(tag WeirdGnome/merlin-retro)"
-          echo "Merlin Software Center: $msc, Merlin Player: $player, Merlin Firewall: $firewall, Merlin Retro: $retro, Merlin Linux: $GITHUB_SHA"
-          echo "key=iso-built-$msc-$player-$firewall-$retro-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          drivers="$(tag WeirdGnome/merlin-drivers)"
+          echo "Merlin Software Center: $msc, Merlin Player: $player, Merlin Firewall: $firewall, Merlin Retro: $retro, Merlin Drivers: $drivers, Merlin Linux: $GITHUB_SHA"
+          echo "key=iso-built-$msc-$player-$firewall-$retro-$drivers-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Built already?
         id: seen
@@ -95,6 +96,7 @@ jobs:
           sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-player.sh
           sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-firewall.sh || echo "::warning::Merlin Firewall not available yet"
           sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-retro.sh || echo "::warning::Merlin Retro not available yet"
+          sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-drivers.sh || echo "::warning::Merlin Drivers not available yet"
 
       - name: Build ISO
         run: |

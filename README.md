@@ -74,6 +74,7 @@ sudo scripts/fetch-merlin-software-center.sh   # Merlin Software Center package
 sudo scripts/fetch-merlin-player.sh            # Merlin Player package
 sudo scripts/fetch-merlin-firewall.sh          # Merlin Firewall package
 sudo scripts/fetch-merlin-retro.sh             # Merlin Retro package
+sudo scripts/fetch-merlin-drivers.sh           # Merlin Drivers package (and the /drivers pool)
 sudo ./build.sh              # full build → out/MerlinLinux-1.0-amd64.iso (~1.2 GB)
 ```
 
@@ -158,6 +159,11 @@ stick, install the system, then install programs from your own AppImage collecti
   screen as a CRT monitor, an old television, a VHS tape, an old film, a Game Boy or a green or
   amber terminal (scanlines, phosphor mask, glow, colour fringes, tape distortion), drawn by a
   picom shader. Control Center → Appearance, or **Win+Shift+R**. Off by default.
+- **Drivers:** [Merlin Drivers](https://github.com/WeirdGnome/merlin-drivers) – a driver manager
+  like Linux Mint's: NVIDIA (550, open kernel modules, 535), Broadcom wl, missing firmware,
+  microcode; Secure Boot key enrolment. The medium carries every driver choice in `/drivers`
+  (about 280 MB), so the installer's **Drivers** page installs the right one **without internet**;
+  drivers can also be copied to a USB stick and installed offline later.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
   icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a
