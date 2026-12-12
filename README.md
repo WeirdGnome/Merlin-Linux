@@ -57,6 +57,10 @@ watches the Trinity settings. Whenever the colour scheme, font, icons or cursor 
   (`QT_QPA_PLATFORMTHEME=kde`);
 - makes the TDE icon theme visible to GTK and Qt, with Adwaita as fallback.
 
+GTK 3 programs get the normal TDE title bar instead of drawing their own (client-side
+decorations are switched off by `gtk3-nocsd`). GTK 4 and GNOME programs always draw their
+own title bar; there is no way to switch that off.
+
 GTK programs change immediately; GNOME and Qt programs on their next start.
 `merlin-toolkit-theme apply` runs it once by hand.
 

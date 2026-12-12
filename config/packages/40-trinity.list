@@ -10,6 +10,8 @@ tde-style-ia-ora-trinity
 greybird-gtk-theme
 gtk2-engines-murrine
 xsettingsd
+# GTK3: zwykły pasek tytułu TDE zamiast paska rysowanego przez program (CSD)
+gtk3-nocsd
 polkit-agent-tde
 network-manager-tde
 tdebluez-trinity
