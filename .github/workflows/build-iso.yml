@@ -3,6 +3,8 @@
 # Runs:
 #   * manually: Actions → "Build Merlin Linux ISO" → Run workflow
 #   * on a version tag (e.g. v1.0.0): the ISO is also attached to a GitHub Release
+#   * by itself every 6 hours, but only when Merlin Software Center or Merlin Player got a
+#     new release, or this repository changed, since the last automatic build
 #
 # The ISO (~1.2 GB) is uploaded as a workflow artifact (kept 14 days).
 
@@ -10,6 +12,8 @@ name: Build Merlin Linux ISO
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
   push:
     tags:
       - "v*"
@@ -19,10 +23,47 @@ permissions:
 
 concurrency:
   group: build-iso-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # a scheduled check must not stop a running build
 
 jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      key: ${{ steps.state.outputs.key }}
+    steps:
+      - name: Newest releases of the Merlin programs
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag() { gh api "repos/$1/releases/latest" --jq .tag_name 2>/dev/null || echo none; }
+          msc="$(tag WeirdGnome/merlin-software-center)"
+          player="$(tag WeirdGnome/merlin-player)"
+          echo "Merlin Software Center: $msc, Merlin Player: $player, Merlin Linux: $GITHUB_SHA"
+          echo "key=iso-built-$msc-$player-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Built already?
+        id: seen
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .iso-built
+          key: ${{ steps.state.outputs.key }}
+          lookup-only: true
+
+      - name: Decide
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "${{ steps.seen.outputs.cache-hit }}" = true ]; then
+            echo "nothing new since the last build"; echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   iso:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
 
@@ -70,6 +111,15 @@ jobs:
             out/*.sha256
           compression-level: 0
           retention-days: 14
+
+      - name: Remember this build
+        run: echo "${{ needs.check.outputs.key }}" > .iso-built
+
+      - name: Save the build marker
+        uses: actions/cache/save@v4
+        with:
+          path: .iso-built
+          key: ${{ needs.check.outputs.key }}
 
       - name: Attach ISO to release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
