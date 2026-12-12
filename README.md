@@ -163,7 +163,8 @@ stick, install the system, then install programs from your own AppImage collecti
   like Linux Mint's: NVIDIA (550, open kernel modules, 535), Broadcom wl, missing firmware,
   microcode; Secure Boot key enrolment. The medium carries every driver choice in `/drivers`
   (about 280 MB), so the installer's **Drivers** page installs the right one **without internet**;
-  drivers can also be copied to a USB stick and installed offline later.
+  drivers can also be copied to a USB stick and installed offline later. Kernel headers and DKMS
+  are part of every installation, so drivers are rebuilt by themselves after each kernel update.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
   icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a

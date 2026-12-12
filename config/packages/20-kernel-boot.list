@@ -1,5 +1,11 @@
 # --- Jądro, firmware, start systemu ---
 linux-image-amd64
+# nagłówki jądra i narzędzia DKMS w każdej instalacji: sterowniki NVIDIA/Broadcom (i inne
+# moduły DKMS) budują się od razu i przebudowują same po każdej aktualizacji jądra, bez internetu
+linux-headers-amd64
+dkms
+gcc
+make
 initramfs-tools
 firmware-linux-free
 firmware-linux-nonfree
