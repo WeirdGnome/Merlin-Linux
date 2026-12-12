@@ -1,0 +1,29 @@
+# Merlin Linux: films and music open in Merlin Player
+[Default Applications]
+video/mp4=merlin-player.desktop
+video/x-matroska=merlin-player.desktop
+video/webm=merlin-player.desktop
+video/x-msvideo=merlin-player.desktop
+video/avi=merlin-player.desktop
+video/quicktime=merlin-player.desktop
+video/mpeg=merlin-player.desktop
+video/mp2t=merlin-player.desktop
+video/x-flv=merlin-player.desktop
+video/x-ms-wmv=merlin-player.desktop
+video/x-ms-asf=merlin-player.desktop
+video/ogg=merlin-player.desktop
+video/3gpp=merlin-player.desktop
+video/x-ogm+ogg=merlin-player.desktop
+audio/mpeg=merlin-player.desktop
+audio/mp4=merlin-player.desktop
+audio/x-m4a=merlin-player.desktop
+audio/aac=merlin-player.desktop
+audio/ogg=merlin-player.desktop
+audio/opus=merlin-player.desktop
+audio/flac=merlin-player.desktop
+audio/x-flac=merlin-player.desktop
+audio/x-wav=merlin-player.desktop
+audio/x-ms-wma=merlin-player.desktop
+audio/x-matroska=merlin-player.desktop
+audio/x-mpegurl=merlin-player.desktop
+audio/x-scpls=merlin-player.desktop

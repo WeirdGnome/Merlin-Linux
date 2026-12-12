@@ -1,7 +1,7 @@
 # --- Aplikacje (lekki, ale kompletny zestaw) ---
 firefox-esr
 firefox-esr-l10n-pl
-vlc
+# filmy i muzyka: Merlin Player (scripts/fetch-merlin-player.sh); libmpv2 przychodzi z nim
 synaptic
 fonts-dejavu
 fonts-liberation2

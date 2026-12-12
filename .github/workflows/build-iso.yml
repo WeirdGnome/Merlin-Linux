@@ -45,10 +45,11 @@ jobs:
             debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
             grub-common mtools dosfstools curl xz-utils dpkg-dev
 
-      - name: Merlin Software Center package
+      - name: Merlin Software Center and Merlin Player packages
         run: |
           sudo mkdir -p /mnt/merlin-work
           sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-software-center.sh
+          sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-player.sh
 
       - name: Build ISO
         run: |

@@ -71,6 +71,7 @@ GTK programs change immediately; GNOME and Qt programs on their next start.
 apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
             grub-common mtools dosfstools curl xz-utils dpkg-dev
 sudo scripts/fetch-merlin-software-center.sh   # Merlin Software Center package
+sudo scripts/fetch-merlin-player.sh            # Merlin Player package
 sudo ./build.sh              # full build → out/MerlinLinux-1.0-amd64.iso (~1.2 GB)
 ```
 
@@ -142,6 +143,9 @@ stick, install the system, then install programs from your own AppImage collecti
   shows AppImages from `~/AppImages`, any folder you add, and USB sticks / DVDs / disks it
   detects automatically – install, update and remove with one click, or just
   double-click an `.AppImage` file.
+- **Films and music:** [Merlin Player](https://github.com/WeirdGnome/merlin-player), a
+  classic two-window player (libmpv over OpenGL) with Polish `.txt` subtitles, bookmarks and
+  skipping of damaged files; the screen saver and the lock stay off while a film plays.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
   icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a
@@ -192,7 +196,7 @@ downloads from the latest release or builds from source.
 - **Bluetooth:** BlueZ + `tdebluez-trinity`, Bluetooth audio through PipeWire.
 - **Sound:** PipeWire + WirePlumber + pipewire-pulse, started in the session by autostart (Devuan has no systemd user units). Classic KDE notification sounds play through `paplay`.
 - **Printing and scanning:** CUPS (driverless IPP, ipp-usb), Gutenprint, HPLIP, brlaser, splix, foo2zjs, Epson; SANE + sane-airscan, Kooka.
-- **Codecs:** FFmpeg (used by VLC and Firefox for H.264/AAC), xine with the FFmpeg plugin (Amarok), MP3, AAC, HEVC, DVD playback (no CSS), GStreamer good/ugly/libav.
+- **Codecs:** FFmpeg (used by Merlin Player and Firefox for H.264/AAC), xine with the FFmpeg plugin (Amarok), MP3, AAC, HEVC, DVD playback (no CSS), GStreamer good/ugly/libav.
 - **Archives:** Ark with 7-Zip (incl. RAR), unrar, unar, zip, ARJ, ACE, CAB, lzip, lz4, lzop, xz, zstd, bzip2.
 - **Power and disks:** tdepowersave, UPower, udisks2, NTFS/exFAT/Btrfs, GParted.
 

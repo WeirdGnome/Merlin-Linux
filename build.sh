@@ -233,7 +233,7 @@ stage_packages() {
         info "dodatkowe pakiety: $(cd "$EXTRA_DEBS" && ls -- *.deb | tr '\n' ' ')"
         cp "$EXTRA_DEBS"/*.deb "$CHROOT/tmp/merlin-debs/"
     else
-        info "UWAGA: brak Merlin Software Center w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh)"
+        info "UWAGA: brak pakietów w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh i scripts/fetch-merlin-player.sh)"
     fi
     local debs=() d
     for d in "$CHROOT"/tmp/merlin-debs/*.deb; do debs+=("/tmp/merlin-debs/$(basename "$d")"); done
