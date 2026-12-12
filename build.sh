@@ -233,7 +233,7 @@ stage_packages() {
         info "dodatkowe pakiety: $(cd "$EXTRA_DEBS" && ls -- *.deb | tr '\n' ' ')"
         cp "$EXTRA_DEBS"/*.deb "$CHROOT/tmp/merlin-debs/"
     else
-        info "UWAGA: brak pakietów w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh i scripts/fetch-merlin-player.sh)"
+        info "UWAGA: brak pakietów w $EXTRA_DEBS (uruchom scripts/fetch-merlin-software-center.sh i scripts/fetch-merlin-player.sh, scripts/fetch-merlin-firewall.sh)"
     fi
     local debs=() d
     for d in "$CHROOT"/tmp/merlin-debs/*.deb; do debs+=("/tmp/merlin-debs/$(basename "$d")"); done
@@ -284,6 +284,12 @@ EOF
     for s in elogind dbus eudev network-manager bluetooth cups cups-browsed avahi-daemon acpid tdm chrony rsyslog cron anacron; do
         [ -x "$CHROOT/etc/init.d/$s" ] && in_chroot update-rc.d "$s" defaults >/dev/null 2>&1 || true
     done
+    # Zapora Merlin: usługa przywraca reguły przy starcie, ale zapora jest domyślnie
+    # wyłączona (brak /etc/merlin-firewall/config.json = tryb „Wyłączona”).
+    # OpenSnitch uruchamia wyłącznie Zapora Merlin (tryb Normalna ochrona).
+    [ -x "$CHROOT/etc/init.d/merlin-firewall" ] && in_chroot update-rc.d merlin-firewall defaults >/dev/null 2>&1 || true
+    [ -x "$CHROOT/etc/init.d/opensnitch" ] && in_chroot update-rc.d opensnitch disable >/dev/null 2>&1 || true
+    rm -f "$CHROOT/etc/merlin-firewall/config.json"
 }
 
 # =============================================================================

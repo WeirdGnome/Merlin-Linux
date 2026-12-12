@@ -10,6 +10,10 @@ dbus
 dbus-x11
 polkitd
 pkexec
+# zapora: nftables (połączenia przychodzące) + OpenSnitch (zgoda per program) – Zapora Merlin
+nftables
+opensnitch
+opensnitch-ebpf-modules
 sudo
 locales
 console-setup

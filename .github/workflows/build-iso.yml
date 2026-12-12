@@ -40,8 +40,9 @@ jobs:
           tag() { gh api "repos/$1/releases/latest" --jq .tag_name 2>/dev/null || echo none; }
           msc="$(tag WeirdGnome/merlin-software-center)"
           player="$(tag WeirdGnome/merlin-player)"
-          echo "Merlin Software Center: $msc, Merlin Player: $player, Merlin Linux: $GITHUB_SHA"
-          echo "key=iso-built-$msc-$player-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          firewall="$(tag WeirdGnome/merlin-firewall)"
+          echo "Merlin Software Center: $msc, Merlin Player: $player, Merlin Firewall: $firewall, Merlin Linux: $GITHUB_SHA"
+          echo "key=iso-built-$msc-$player-$firewall-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Built already?
         id: seen
@@ -91,6 +92,7 @@ jobs:
           sudo mkdir -p /mnt/merlin-work
           sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-software-center.sh
           sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-player.sh
+          sudo WORKDIR=/mnt/merlin-work scripts/fetch-merlin-firewall.sh || echo "::warning::Merlin Firewall not available yet"
 
       - name: Build ISO
         run: |

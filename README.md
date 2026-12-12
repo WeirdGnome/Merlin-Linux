@@ -72,6 +72,7 @@ apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
             grub-common mtools dosfstools curl xz-utils dpkg-dev
 sudo scripts/fetch-merlin-software-center.sh   # Merlin Software Center package
 sudo scripts/fetch-merlin-player.sh            # Merlin Player package
+sudo scripts/fetch-merlin-firewall.sh          # Merlin Firewall package
 sudo ./build.sh              # full build → out/MerlinLinux-1.0-amd64.iso (~1.2 GB)
 ```
 
@@ -147,6 +148,11 @@ stick, install the system, then install programs from your own AppImage collecti
   classic player (libmpv over OpenGL) with Polish `.txt` subtitles (also downloaded from
   NapiProjekt and OpenSubtitles), bookmarks and
   skipping of damaged files; the screen saver and the lock stay off while a film plays.
+- **Firewall:** [Merlin Firewall](https://github.com/WeirdGnome/merlin-firewall) (Zapora
+  Merlin), in the spirit of TinyWall – no pop-up questions, just a mode (Normal protection,
+  Allow outgoing, Block all, Learning, Off) and a list of programs allowed to use the
+  internet (click a window to add it). nftables blocks incoming connections, OpenSnitch
+  enforces the per-program list. Installed but **off by default**.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
   icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a
