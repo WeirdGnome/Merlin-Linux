@@ -73,6 +73,7 @@ apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin \
 sudo scripts/fetch-merlin-software-center.sh   # Merlin Software Center package
 sudo scripts/fetch-merlin-player.sh            # Merlin Player package
 sudo scripts/fetch-merlin-firewall.sh          # Merlin Firewall package
+sudo scripts/fetch-merlin-retro.sh             # Merlin Retro package
 sudo ./build.sh              # full build → out/MerlinLinux-1.0-amd64.iso (~1.2 GB)
 ```
 
@@ -153,6 +154,10 @@ stick, install the system, then install programs from your own AppImage collecti
   Allow outgoing, Block all, Learning, Off) and a list of programs allowed to use the
   internet (click a window to add it). nftables blocks incoming connections, OpenSnitch
   enforces the per-program list. Installed but **off by default**.
+- **Retro effects:** [Merlin Retro](https://github.com/WeirdGnome/merlin-retro) – the whole
+  screen as a CRT monitor, an old television, a VHS tape, an old film, a Game Boy or a green or
+  amber terminal (scanlines, phosphor mask, glow, colour fringes, tape distortion), drawn by a
+  picom shader. Control Center → Appearance, or **Win+Shift+R**. Off by default.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
   icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a
