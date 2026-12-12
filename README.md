@@ -144,7 +144,8 @@ stick, install the system, then install programs from your own AppImage collecti
   detects automatically – install, update and remove with one click, or just
   double-click an `.AppImage` file.
 - **Films and music:** [Merlin Player](https://github.com/WeirdGnome/merlin-player), a
-  classic two-window player (libmpv over OpenGL) with Polish `.txt` subtitles, bookmarks and
+  classic player (libmpv over OpenGL) with Polish `.txt` subtitles (also downloaded from
+  NapiProjekt and OpenSubtitles), bookmarks and
   skipping of damaged files; the screen saver and the lock stay off while a film plays.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
