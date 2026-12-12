@@ -29,6 +29,18 @@ for svc in tdm network-manager bluetooth cups cups-browsed avahi-daemon elogind 
     [ -x "$ROOT/etc/init.d/$svc" ] && in_target update-rc.d "$svc" defaults >/dev/null 2>&1 || true
 done
 
-# 4. Ostateczne odświeżenie GRUB (motyw Merlin Linux)
+# 4. Pierwsza kopia systemu (btrfs): "świeża instalacja" – trafia też do menu startowego
+H="$ROOT/usr/libexec/merlin-snapshots/merlin-snapshots-helper"
+if [ -x "$H" ] && [ "$(findmnt -n -o FSTYPE "$ROOT" 2>/dev/null)" = btrfs ]; then
+    MERLIN_SNAPSHOTS_ROOT="$ROOT" \
+    MERLIN_SNAPSHOTS_STATE="$ROOT/var/lib/merlin-snapshots" \
+    MERLIN_SNAPSHOTS_SETTINGS="$ROOT/etc/merlin-snapshots.json" \
+    MERLIN_SNAPSHOTS_NO_PKEXEC=1 \
+        python3 "$H" create "fresh installation" >/dev/null 2>&1 \
+        && echo "Merlin Linux: pierwsza kopia systemu zrobiona" \
+        || echo "Merlin Linux: bez pierwszej kopii systemu"
+fi
+
+# 5. Ostateczne odświeżenie GRUB (motyw Merlin Linux)
 in_target update-grub >/dev/null 2>&1 || true
 exit 0

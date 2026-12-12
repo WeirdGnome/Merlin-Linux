@@ -165,6 +165,13 @@ stick, install the system, then install programs from your own AppImage collecti
   (about 280 MB), so the installer's **Drivers** page installs the right one **without internet**;
   drivers can also be copied to a USB stick and installed offline later. Kernel headers and DKMS
   are part of every installation, so drivers are rebuilt by themselves after each kernel update.
+- **System snapshots:** [Merlin Snapshots](https://github.com/WeirdGnome/merlin-snapshots) –
+  the installer puts the system on btrfs (subvolumes `@`, `@home`, `@cache`, `@log`) and makes
+  a first snapshot "fresh installation"; one more is made by itself before every installation
+  and update. Control Center → System Administration → System Snapshots makes, restores and
+  deletes them, and the start menu can start the computer from a snapshot when an update broke
+  it. Home folders are never snapshotted. The snapshots use Timeshift's format; Timeshift itself
+  is installed (for copies to another disk) but its window is not in the menu.
 - **With a network connection** the same window also installs programs from the AppMan
   online catalogue and **system programs from the Devuan repositories** (with descriptions,
   icons and screenshots), opens **`.deb` files** with a dependency check (like gdebi), and a

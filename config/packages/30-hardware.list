@@ -46,6 +46,7 @@ acpi-support-base
 ntfs-3g
 exfatprogs
 btrfs-progs
+timeshift
 gvfs-fuse
 smartmontools
 gparted
